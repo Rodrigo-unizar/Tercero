@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chuleta UML de Patrones de Diseño — IS Unizar</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --surface: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --top-bg: #fef3c7;
+      --top-fg: #92400e;
+      --svg-box: #ffffff;
+      --svg-head: #e2e8f0;
+      --svg-stroke: #1e293b;
+      --svg-note: #fef9c3;
+      --svg-note-stroke: #ca8a04;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --surface: #0f172a;
+        --border: #334155;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --primary: #3b82f6;
+        --primary-fg: #ffffff;
+        --success: #22c55e;
+        --success-bg: rgba(34, 197, 94, 0.16);
+        --top-bg: rgba(245, 158, 11, 0.18);
+        --top-fg: #fcd34d;
+        --svg-box: #0f172a;
+        --svg-head: #1e293b;
+        --svg-stroke: #cbd5e1;
+        --svg-note: #2d2a16;
+        --svg-note-stroke: #eab308;
+      }
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 20px 14px 48px;
+    }
+
+    .container { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+
+    .header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 22px;
+    }
+
+    .header-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    h1 { margin: 0; font-size: 1.45rem; }
+    .subtitle { margin: 4px 0 0; font-size: 0.86rem; color: var(--muted); }
+
+    .controls {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);
+    }
+
+    .btn-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    .btn {
+      padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.86; }
+    .btn-primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+
+    .legend {
+      display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.78rem; color: var(--muted);
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px;
+    }
+    .legend code { font-family: ui-monospace, Menlo, monospace; color: var(--text); font-weight: 700; }
+
+    .grid { display: flex; flex-direction: column; gap: 16px; }
+
+    .p-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      transition: border-color 0.2s;
+    }
+    .p-card.mastered { border-color: var(--success); }
+
+    .p-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+
+    .p-title-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .p-title { margin: 0; font-size: 1.18rem; }
+
+    .pill {
+      font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+    }
+    .pill-top { background: var(--top-bg); color: var(--top-fg); border-color: transparent; }
+
+    .p-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 0.8rem; }
+    .check-lbl { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-weight: 600; color: var(--muted); }
+    .check-lbl input { width: 15px; height: 15px; accent-color: var(--success); cursor: pointer; }
+
+    .p-trick {
+      margin: 12px 0 0; padding: 9px 12px; border-radius: 8px;
+      background: var(--surface); border-left: 3px solid var(--primary); font-size: 0.85rem;
+    }
+
+    .diagram-wrap {
+      margin-top: 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      padding: 12px;
+      overflow-x: auto;
+    }
+
+    .diagram-wrap.covered .svg-holder,
+    .diagram-wrap.covered .details-box { display: none; }
+
+    .cover-placeholder {
+      display: none;
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .diagram-wrap.covered .cover-placeholder { display: block; }
+
+    svg.uml { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+    svg.uml text { fill: var(--text); font-family: system-ui, -apple-system, sans-serif; }
+    svg.uml .cls-name { font-size: 12px; font-weight: 700; text-anchor: middle; }
+    svg.uml .cls-abs { font-style: italic; }
+    svg.uml .cls-stereo { font-size: 10px; fill: var(--muted); text-anchor: middle; }
+    svg.uml .cls-member { font-size: 11px; font-family: ui-monospace, Menlo, monospace; }
+    svg.uml .cls-static { text-decoration: underline; }
+    svg.uml .rel-lbl { font-size: 10.5px; fill: var(--muted); }
+    svg.uml .note-txt { font-size: 10.5px; font-family: ui-monospace, Menlo, monospace; }
+
+    .details-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      font-size: 0.83rem;
+    }
+
+    .details-box h4 { margin: 0 0 5px; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .details-box ol, .details-box ul { margin: 0; padding-left: 18px; }
+    .details-box li { margin-bottom: 3px; }
+    .details-box code { font-family: ui-monospace, Menlo, monospace; font-size: 0.8rem; }
+
+    .progress-pill {
+      font-family: ui-monospace, Menlo, monospace;
+      font-size: 0.82rem; font-weight: 700;
+      padding: 5px 11px; border-radius: 8px;
+      background: var(--surface); border: 1px solid var(--border);
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Shared SVG markers (hidden) -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <marker id="inherit" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M1,1 L11,6 L1,11 Z" fill="var(--svg-box)" stroke="var(--svg-stroke)" stroke-width="1.4"/>
+      </marker>
+      <marker id="open-arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+        <path d="M2,1.5 L10,6 L2,10.5" fill="none" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+      </marker>
+      <marker id="agg" viewBox="0 0 16 10" refX="1" refY="5" markerWidth="13" markerHeight="9" orient="auto">
+        <path d="M1,5 L8,1 L15,5 L8,9 Z" fill="var(--svg-box)" stroke="var(--svg-stroke)" stroke-width="1.4"/>
+      </marker>
+    </defs>
+  </svg>
+
+  <div class="container">
+    <header class="header">
+      <div class="header-top">
+        <div>
+          <h1>Flashcards UML — Los 11 Patrones de Diseño (IS Unizar)</h1>
+          <p class="subtitle">Ordenados por frecuencia real en exámenes (16/17 – 25/26). Tapa los diagramas, dibújalos en papel y destapa para corregirte.</p>
+        </div>
+        <div class="progress-pill">Dominados: <span id="mastered-count">0</span> / 11</div>
+      </div>
+
+      <div class="controls">
+        <div class="btn-group" id="filter-btns">
+          <button class="btn btn-primary" onclick="setFilter('all', this)">Todos (11)</button>
+          <button class="btn" onclick="setFilter('top', this)">Top 6 Examen</button>
+          <button class="btn" onclick="setFilter('Estructural', this)">Estructurales (5)</button>
+          <button class="btn" onclick="setFilter('Comportamiento', this)">Comportamiento (4)</button>
+          <button class="btn" onclick="setFilter('Creación', this)">Creación (2)</button>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="setAllCovered(true)">Tapar todos (Practicar)</button>
+          <button class="btn" onclick="setAllCovered(false)">Destapar todos</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="legend">
+      <span><code>───▷</code> Herencia</span>
+      <span><code>- - ▷</code> Realización (interfaz)</span>
+      <span><code>◇───</code> Agregación</span>
+      <span><code>───&gt;</code> Asociación navegable</span>
+      <span><code>- - &gt;</code> Dependencia / crea</span>
+      <span><code><i>Cursiva</i></code> Clase abstracta</span>
+      <span><code><u>Subrayado</u></code> Estático</span>
+    </div>
+
+    <main id="cards-grid" class="grid"></main>
+  </div>
+
+  <script>
+    function cls(x, y, w, h, name, attrs = [], methods = [], opts = {}) {
+      const headH = opts.stereo ? 34 : 24;
+      const attrH = attrs.length ? attrs.length * 15 + 10 : 12;
+      const y1 = y + headH;
+      const y2 = y1 + attrH;
+      const totalH = Math.max(h, headH + attrH + (methods.length ? methods.length * 15 + 10 : 12));
+      let s = `<g>`;
+      s += `<rect x="${x}" y="${y}" width="${w}" height="${totalH}" rx="4" fill="var(--svg-box)" stroke="var(--svg-stroke)" stroke-width="1.4"/>`;
+      s += `<rect x="${x}" y="${y}" width="${w}" height="${headH}" rx="4" fill="var(--svg-head)" stroke="var(--svg-stroke)" stroke-width="1.2"/>`;
+      if (opts.stereo) {
+        s += `<text x="${x + w/2}" y="${y + 13}" class="cls-stereo">&lt;&lt;${opts.stereo}&gt;&gt;</text>`;
+        s += `<text x="${x + w/2}" y="${y + 27}" class="cls-name ${opts.abs ? 'cls-abs' : ''}">${name}</text>`;
+      } else {
+        s += `<text x="${x + w/2}" y="${y + 16}" class="cls-name ${opts.abs ? 'cls-abs' : ''}">${name}</text>`;
+      }
+      s += `<line x1="${x}" y1="${y1}" x2="${x+w}" y2="${y1}" stroke="var(--svg-stroke)" stroke-width="1.1"/>`;
+      attrs.forEach((a, i) => {
+        const isStatic = a.startsWith("_S_");
+        const txt = isStatic ? a.slice(3) : a;
+        s += `<text x="${x + 7}" y="${y1 + 14 + i*15}" class="cls-member ${isStatic ? 'cls-static' : ''}">${txt}</text>`;
+      });
+      s += `<line x1="${x}" y1="${y2}" x2="${x+w}" y2="${y2}" stroke="var(--svg-stroke)" stroke-width="1.1"/>`;
+      methods.forEach((m, i) => {
+        const isStatic = m.startsWith("_S_");
+        const txt = isStatic ? m.slice(3) : m;
+        s += `<text x="${x + 7}" y="${y2 + 14 + i*15}" class="cls-member ${isStatic ? 'cls-static' : ''}">${txt}</text>`;
+      });
+      s += `</g>`;
+      return s;
+    }
+
+    function note(x, y, w, lines) {
+      const h = lines.length * 14 + 12;
+      let s = `<g>`;
+      s += `<path d="M${x},${y} L${x+w-10},${y} L${x+w},${y+10} L${x+w},${y+h} L${x},${y+h} Z" fill="var(--svg-note)" stroke="var(--svg-note-stroke)" stroke-width="1.2"/>`;
+      s += `<path d="M${x+w-10},${y} L${x+w-10},${y+10} L${x+w},${y+10}" fill="none" stroke="var(--svg-note-stroke)" stroke-width="1"/>`;
+      lines.forEach((l, i) => {
+        s += `<text x="${x + 7}" y="${y + 15 + i*14}" class="note-txt">${l}</text>`;
+      });
+      s += `</g>`;
+      return s;
+    }
+
+    function line(x1, y1, x2, y2, opts = {}) {
+      const dash = opts.dashed ? 'stroke-dasharray="5,4"' : '';
+      const ms = opts.start ? `marker-start="url(#${opts.start})"` : '';
+      const me = opts.end ? `marker-end="url(#${opts.end})"` : '';
+      return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--svg-stroke)" stroke-width="1.4" ${dash} ${ms} ${me}/>`;
+    }
+
+    function poly(pts, opts = {}) {
+      const dash = opts.dashed ? 'stroke-dasharray="5,4"' : '';
+      const ms = opts.start ? `marker-start="url(#${opts.start})"` : '';
+      const me = opts.end ? `marker-end="url(#${opts.end})"` : '';
+      return `<polyline points="${pts}" fill="none" stroke="var(--svg-stroke)" stroke-width="1.4" ${dash} ${ms} ${me}/>`;
+    }
+
+    function lbl(x, y, txt, anchor = "start") {
+      return `<text x="${x}" y="${y}" class="rel-lbl" text-anchor="${anchor}">${txt}</text>`;
+    }
+
+    const PATTERNS = [
+      {
+        id: "proxy", name: "Proxy", cat: "Estructural", top: true, freq: "4 exámenes",
+        trick: "Dos hermanos (Proxy y RealSubject) heredan de la MISMA clase abstracta/interfaz Subject, y Proxy tiene una flecha navegable hacia RealSubject para delegar.",
+        svg: () => `
+          <svg class="uml" viewBox="0 0 620 220" width="620" height="220">
+            ${cls(20, 35, 110, 62, "Client", [], [])}
+            ${cls(240, 20, 165, 65, "Subject", [], ["+request()"], { abs: true })}
+            ${cls(160, 130, 145, 68, "RealSubject", [], ["+request()"])}
+            ${cls(365, 130, 155, 68, "Proxy", [], ["+request()"])}
+            ${line(130, 58, 240, 58, { end: "open-arrow" })}
+            ${poly("232,130 232,105 322,105 322,85", { end: "inherit" })}
+            ${poly("442,130 442,105 322,105 322,85", { end: "inherit" })}
+            ${line(365, 164, 305, 164, { end: "open-arrow" })}
+            ${lbl(335, 157, "realSubject", "middle")}
+            ${lbl(312, 178, "0..1", "start")}
+            ${note(460, 22, 148, ["// en Proxy.request():", "if (checkAccess())", "  realSubject.request()"])}
+            ${line(490, 130, 520, 76, { dashed: true })}
+          </svg>
+        `,
+        seq: [
+          "<code>Client</code> llama a <code>request()</code> sobre <code>Proxy</code>.",
+          "<code>Proxy</code> comprueba permisos (protección) o crea bajo demanda (virtual).",
+          "Si procede, <code>Proxy</code> delega llamando a <code>realSubject.request()</code> y devuelve el resultado."
+        ],
+        tips: [
+          "En Unizar vale tanto <code>Subject</code> clase abstracta (herencia) como <code>&lt;&lt;interface&gt;&gt;</code> (realización).",
+          "En el examen 18/19 (Fisioterapia), <code>ConsultasProxy</code> delega en 3 <code>RealSubject</code> distintos según el nivel de acceso."
+        ]
+      },
+      {
+        id: "composite", name: "Composite", cat: "Estructural", top: true, freq: "4 exámenes",
+        trick: "Árbol clásico: Leaf y Composite heredan de Component, y Composite tiene una AGREGACIÓN (◇) de vuelta hacia Component (0..1 a * children).",
+        svg: () => `
+          <svg class="uml" viewBox="0 0 650 245" width="650" height="245">
+            ${cls(18, 35, 100, 60, "Client", [], [])}
+            ${cls(210, 18, 170, 68, "Component", [], ["+operation()"], { abs: true })}
+            ${cls(120, 140, 150, 68, "Leaf", [], ["+operation()"])}
+            ${cls(330, 128, 195, 100, "Composite", [], ["+operation()", "+add(c: Component)", "+remove(c: Component)", "+getChild(i: int)"])}
+            ${line(118, 56, 210, 56, { end: "open-arrow" })}
+            ${poly("195,140 195,108 295,108 295,86", { end: "inherit" })}
+            ${poly("420,128 420,108 295,108 295,86", { end: "inherit" })}
+            ${poly("525,155 570,155 570,52 380,52", { start: "agg", end: "open-arrow" })}
+            ${lbl(536, 148, "0..1")}
+            ${lbl(390, 44, "* children")}
+            ${note(440, 12, 198, ["// en Composite.operation():", "for c in children:", "  c.operation()"])}
+          </svg>
+        `,
+        seq: [
+          "<code>Client</code> configura el árbol creando <code>Composite</code> y <code>Leaf</code> y llamando a <code>add()</code>.",
+          "<code>Client</code> llama a <code>operation()</code> sobre el nodo raíz (<code>Composite</code>).",
+          "El <code>Composite</code> reenvía recursivamente <code>operation()</code> a cada hijo (sub-composites y hojas) y agrega/concatena resultados."
+        ],
+        tips: [
+          "No olvides poner la <b>nota</b> con el bucle <code>for c in children: c.operation()</code> (en exámenes como Catálogo UZ o Cajeros puntúa muy bien).",
+          "Si el enunciado pide devolver una ruta o concatenar IDs en alerta, indícalo en esa nota."
+        ]
+      },
+      {
+        id: "command", name: "Command", cat: "Comportamiento", top: true, freq: "4 exámenes",
+        trick: "Cadena de 4 cajas en horizontal/cuadrado: Invoker ◇──> Command ◁── ConcreteCommand ──> Receiver. Además, Client crea ConcreteCommand y lo pasa al Invoker.",
+        svg: () => `
+          <svg class="uml" viewBox="0 0 660 245" width="660" height="245">
+            ${cls(18, 22, 165, 68, "Invoker", [], ["+storeCommand(c)"])}
+            ${cls(265, 22, 160, 68, "Command", [], ["+execute()"], { abs: true })}
+            ${cls(250, 145, 190, 76, "ConcreteCommand", ["-state"], ["+execute()"])}
+            ${cls(18, 152, 150, 68, "Receiver", [], ["+action()"])}
+            ${cls(495, 152, 130, 60, "Client", [], [])}
+            ${line(183, 56, 265, 56, { start: "agg", end: "open-arrow" })}
+            ${lbl(196, 48, "0..1")}
+            ${lbl(220, 72, "* commands")}
+            ${line(345, 145, 345, 90, { end: "inherit" })}
+            ${line(250, 185, 168, 185, { end: "open-arrow" })}
+            ${lbl(208, 178, "receiver", "middle")}
+            ${line(495, 185, 440, 185, { dashed: true, end: "open-arrow" })}
+            ${lbl(467, 178, "crea", "middle")}
+            ${poly("560,152 560,56 183,56", { dashed: true })}
+            ${note(465, 18, 180, ["// en ConcreteCommand:", "receiver.action()"])}
+          </svg>
+        `,
+        seq: [
+          "<code>Client</code> crea <code>ConcreteCommand(aReceiver)</code>.",
+          "<code>Client</code> llama a <code>anInvoker.storeCommand(aCommand)</code>.",
+          "Más tarde (clic o ejecución batch), <code>anInvoker</code> invoca <code>aCommand.execute()</code>.",
+          "<code>aCommand</code> invoca <code>aReceiver.action()</code>."
+        ],
+        tips: [
+          "En modo batch (ej. Cola TIFF 20/21), el <code>Invoker</code> tiene <code>* commands</code> (lista) y un método <code>run()/ejecutarCola()</code> que recorre todos llamando a <code>execute()</code>.",
+          "El <code>Client</code> enlaza <code>ConcreteCommand</code> con su <code>Receiver</code> al crearlo."
+        ]
+      },
+      {
+        id: "abstract-factory", name: "Abstract Factory", cat: "Creación", top: true, freq: "3 exámenes",
+        trick: "Dos columnas: a la izquierda la jerarquía de Factorías (AbstractFactory ← ConcreteFactory1/2) y a la derecha las jerarquías de Productos (ProductA, ProductB). Cada ConcreteFactory crea (- - ->) sus productos concretos.",
+        svg: () => `
+          <svg class="uml" viewBox="0 0 680 265" width="680" height="265">
+            ${cls(16, 18, 100, 56, "Client", [], [])}
+            ${cls(150, 16, 185, 72, "AbstractFactory", [], ["+createProdA(): ProdA", "+createProdB(): ProdB"], { abs: true })}
+            ${cls(70, 152, 160, 72, "ConcreteFactory1", [], ["+createProdA()", "+createProdB()"])}
+            ${cls(245, 152, 160, 72, "ConcreteFactory2", [], ["+createProdA()", "+createProdB()"])}
+            ${cls(475, 16, 165, 58, "AbstractProductA", [], [], { abs: true })}
+            ${cls(445, 110, 105, 48, "ProductA1", [], [])}
+            ${cls(565, 110, 105, 48, "ProductA2", [], [])}
+            ${cls(475, 195, 165, 56, "AbstractProductB", [], [], { abs: true })}
+            ${line(116, 46, 150, 46, { end: "open-arrow" })}
+            ${poly("150,152 150,118 242,118 242,88", { end: "inherit" })}
+            ${poly("325,152 325,118 242,118 242,88", { end: "inherit" })}
+            ${poly("497,110 497,92 557,92 557,74", { end: "inherit" })}
+            ${poly("617,110 617,92 557,92 557,74", { end: "inherit" })}
+            ${line(405, 168, 445, 145, { dashed: true, end: "open-arrow" })}
+            ${lbl(425, 240, "(Análogo ProductB1 / ProductB2)", "start")}
+          </svg>
+        `,
+        seq: [
+          "<code>Client</code> recibe (o instancia) una <code>ConcreteFactory</code> concreta (ej. <code>FactoriaQuads</code>).",
+          "<code>Client</code> llama a <code>factory.createVehiculo()</code>, <code>createPiloto()</code>, <code>createCircuito()</code>.",
+          "La factoría concreta instancia y devuelve los productos concretos compatibles entre sí.",
+          "<code>Client</code> los configura (velocidad, longitud...) usando solo sus interfaces abstractas."
+        ],
+        tips: [
+          "En exámenes de carreras (22/23 y 25/26) tienes 3 productos abstractos (<code>Vehiculo</code>, <code>Piloto</code>, <code>Circuito</code>) y 2 factorías concretas.",
+          "Ahorra espacio dibujando primero las factorías arriba y los productos en paralelo debajo."
+        ]
+      },
+      {
+        id: "adapter", name: "Adapter (Wrapper)", cat: "Estructural", top: true, freq: "3 exámenes",
+        trick: "El triángulo más fácil del temario: Client ──> Target ◁── Adapter ──> Adaptee. (Usa DELEGACIÓN, nunca herencia múltiple).",
+        svg: () => `
+          <svg class="uml" viewBox="0 0 640 215" width="640" height="215">
+            ${cls(20, 35, 110, 60, "Client", [], [])}
+            ${cls(210, 24, 155, 65, "Target", [], ["+request()"], { abs: true })}
+            ${cls(210, 128, 155, 68, "Adapter", [], ["+request()"])}
+            ${cls(445, 128, 170, 68, "Adaptee", [], ["+specificRequest()"])}
+            ${line(130, 56, 210, 56, { end: "open-arrow" })}
+            ${line(287, 128, 287, 89, { end: "inherit" })}
+            ${line(365, 162, 445, 162, { end: "open-arrow" })}
+            ${lbl(405, 155, "adaptee", "middle")}
+            ${note(440, 22, 185, ["// en Adapter.request():", "adaptee.specificRequest()"])}
+            ${line(365, 138, 440, 60, { dashed: true })}
+          </svg>
+        `,
+        seq: [
+          "<code>Client</code> invoca <code>request()</code> sobre <code>Adapter</code> (viéndolo como <code>Target</code>).",
+          "<code>Adapter</code> adapta parámetros si hace falta e invoca <code>adaptee.specificRequest()</code>.",
+          "<code>Adapter</code> transforma el resultado (ej. <code>&lt; 0.5 → REVISION</code>) y lo devuelve al <code>Client</code>."
+        ],
+        tips: [
+          "<code>Target</code> puede ser clase abstracta (herencia <code>──▷</code>) o <code>&lt;&lt;interface&gt;&gt;</code> (realización <code>- - ▷</code>, como en la solución oficial 18/19).",
+          "Recuerda mencionar en la justificación que usa <b>delegación</b> para envolver código legado/externo ya existente."
+        ]
+      },
+      {
+        id: "observer", name: "Observer (Publish & Subscribe)", cat: "Comportamiento", top: true, freq: "3 exámenes",
+        trick: "Rectángulo de 4 clases: arriba Subject ──> * Observer; abajo ConcreteSubject ◁── Subject y ConcreteObserver ◁── Observer, con flecha de vuelta ConcreteObserver ──> ConcreteSubject (modelo pull).",
+        svg: () => `
+          <svg class="uml" viewBox="0 0 670 250" width="670" height="250">
+            ${cls(25, 16, 195, 86, "Subject", [], ["+attach(o: Observer)", "+detach(o: Observer)", "+notify()"], { abs: true })}
+            ${cls(390, 26, 165, 66, "Observer", [], ["+update()"], { stereo: "interface", abs: true })}
+            ${cls(25, 145, 195, 86, "ConcreteSubject", ["-subjectState"], ["+getState()", "+setState()"])}
+            ${cls(375, 145, 195, 86, "ConcreteObserver", ["-observerState"], ["+update()"])}
+            ${line(220, 58, 390, 58, { end: "open-arrow" })}
+            ${lbl(232, 50, "0..1")}
+            ${lbl(325, 50, "* observers")}
+            ${line(122, 145, 122, 102, { end: "inherit" })}
+            ${line(472, 145, 472, 92, { dashed: true, end: "inherit" })}
+            ${line(375, 188, 220, 188, { end: "open-arrow" })}
+            ${lbl(297, 180, "subject", "middle")}
+            ${note(235, 76, 130, ["for o in observers:", "  o.update()"])}
+            ${note(515, 96, 145, ["observerState =", "subject.getState()"])}
+          </svg>
+        `,
+        seq: [
+          "<code>Client</code> suscribe los observadores: <code>concreteSubject.attach(obs1)</code>, <code>attach(obs2)</code>.",
+          "<code>Client</code> (o sensor) modifica el estado: <code>concreteSubject.setState(nuevo)</code>.",
+          "<code>concreteSubject</code> se auto-invoca <code>notify()</code>.",
+          "<code>notify()</code> llama a <code>update()</code> en cada observador suscrito.",
+          "Cada observador llama a <code>concreteSubject.getState()</code> para leer el nuevo estado (modelo <i>pull</i>)."
+        ],
+        tips: [
+          "<b>Matiz DIIS:</b> <code>Subject</code> DEBE ser clase (guarda la lista de observadores); <code>Observer</code> puede ser interfaz.",
+          "No olvides el paso 5 (<code>getState()</code>) en el diagrama de secuencia: Unizar usa el modelo <b>pull</b>."
+        ]
+      },
+      {
+        id: "mediator", name: "Mediator", cat: "Comportamiento", top: false, freq: "2 exámenes",
+        trick: "Igual que Observer pero en estrella: Colleague ──> Mediator arriba, y abajo ConcreteMediator conoce (──>) a CADA ConcreteColleague1, ConcreteColleague2...",
+        svg: () => `
+          <svg class="uml" viewBox="0 0 660 250" width="660" height="250">
+            ${cls(25, 18, 210, 68, "Mediator", [], ["+colleagueChanged(c)"], { abs: true })}
+            ${cls(385, 18, 195, 68, "Colleague", [], ["+changed()"], { abs: true })}
+            ${cls(25, 148, 210, 74, "ConcreteMediator", [], ["+colleagueChanged(c)"])}
+            ${cls(310, 148, 155, 66, "ConcreteColleague1", [], [])}
+            ${cls(485, 148, 155, 66, "ConcreteColleague2", [], [])}
+            ${line(385, 52, 235, 52, { end: "open-arrow" })}
+            ${lbl(310, 44, "mediator", "middle")}
+            ${line(130, 148, 130, 86, { end: "inherit" })}
+            ${poly("387,148 387,114 482,114 482,86", { end: "inherit" })}
+            ${poly("562,148 562,114 482,114 482,86", { end: "inherit" })}
+            ${line(235, 180, 310, 180, { end: "open-arrow" })}
+            ${poly("235,205 270,205 270,235 562,235 562,214", { end: "open-arrow" })}
+            ${note(440, 88, 195, ["// en Colleague.changed():", "mediator.colleagueChanged(this)"])}
+          </svg>
+        `,
+        seq: [
+          "Un colega (ej. <code>ListBox</code> o <code>Humano</code>) cambia o recibe input y llama a <code>changed()</code>.",
+          "<code>changed()</code> invoca <code>mediator.colleagueChanged(this)</code>.",
+          "<code>ConcreteMediator</code> consulta datos al colega origen si hace falta (ej. <code>getSelection()</code>).",
+          "<code>ConcreteMediator</code> envía las órdenes correspondientes al resto de colegas afectados."
+        ],
+        tips: [
+          "<b>Matiz DIIS (diap. 48):</b> Si solo existe un único mediador concreto, se puede <b>omitir la clase abstracta Mediator</b> y enlazar directamente con el concreto."
+        ]
+      },
+      {
+        id: "strategy", name: "Strategy", cat: "Comportamiento", top: false, freq: "2 exámenes",
+        trick: "Muy limpio: Context ◇──> Strategy (abstracta) ◁── ConcreteStrategyA / B / C. El cliente (Policy) le pasa la estrategia concreta al Context.",
+        svg: () => `
+          <svg class="uml" viewBox="0 0 650 235" width="650" height="235">
+            ${cls(18, 28, 100, 56, "Policy", [], [])}
+            ${cls(160, 22, 160, 68, "Context", [], ["+contextInterface()"])}
+            ${cls(405, 22, 185, 68, "Strategy", [], ["+algorithmInterface()"], { abs: true })}
+            ${cls(280, 145, 145, 66, "ConcreteStrategyA", [], ["+algorithmInterface()"])}
+            ${cls(450, 145, 145, 66, "ConcreteStrategyB", [], ["+algorithmInterface()"])}
+            ${line(118, 55, 160, 55, { end: "open-arrow" })}
+            ${line(320, 55, 405, 55, { start: "agg", end: "open-arrow" })}
+            ${lbl(375, 47, "strategy", "middle")}
+            ${poly("352,145 352,115 497,115 497,90", { end: "inherit" })}
+            ${poly("522,145 522,115 497,115 497,90", { end: "inherit" })}
+            ${note(20, 138, 215, ["// Policy crea la estrategia concreta", "// y se la pasa a Context.", "// Context delega en strategy."])}
+          </svg>
+        `,
+        seq: [
+          "<code>Policy (Client)</code> crea la estrategia concreta elegida (ej. <code>CifradoRSA</code>) y la configura en <code>Context</code>.",
+          "<code>Client</code> llama a <code>context.contextInterface()</code> (ej. <code>enviarHistorial()</code>).",
+          "<code>Context</code> delega en <code>strategy.algorithmInterface()</code> (ej. <code>cifrar(datos)</code>)."
+        ],
+        tips: [
+          "En los exámenes de Hospital (16/17 y 21/22), <code>Strategy</code> se enchufa directamente a la clase que envía el historial médico (con <code>RSA</code> y <code>DES</code> como estrategias concretas)."
+        ]
+      },
+      {
+        id: "bridge", name: "Bridge (Handle/Body)", cat: "Estructural", top: false, freq: "1 examen",
+        trick: "Puente horizontal entre DOS jerarquías independientes: izquierda Abstraction, derecha Implementor, unidos por agregación (◇──>).",
+        svg: () => `
+          <svg class="uml" viewBox="0 0 650 230" width="650" height="230">
+            ${cls(45, 18, 175, 68, "Abstraction", [], ["+doOperation()"], { stereo: "interface", abs: true })}
+            ${cls(45, 135, 175, 70, "AbstractionImpl", [], ["+doOperation()"])}
+            ${cls(370, 18, 185, 68, "Implementor", [], ["+newOperation()"], { stereo: "interface", abs: true })}
+            ${cls(285, 135, 155, 68, "ConcreteImpl1", [], ["+newOperation()"])}
+            ${cls(465, 135, 155, 68, "ConcreteImpl2", [], ["+newOperation()"])}
+            ${line(132, 135, 132, 86, { dashed: true, end: "inherit" })}
+            ${poly("220,170 255,170 255,52 370,52", { start: "agg", end: "open-arrow" })}
+            ${lbl(305, 44, "1 implementor", "middle")}
+            ${poly("362,135 362,108 462,108 462,86", { dashed: true, end: "inherit" })}
+            ${poly("542,135 542,108 462,108 462,86", { dashed: true, end: "inherit" })}
+          </svg>
+        `,
+        seq: [
+          "Se crea la <code>AbstractionImpl</code> inyectándole un <code>ConcreteImplementor</code> (ej. <code>ExistDBImpl</code> o <code>StubCode</code>).",
+          "El cliente llama a <code>abstraction.doOperation()</code>.",
+          "<code>AbstractionImpl</code> delega en <code>implementor.newOperation()</code>."
+        ],
+        tips: [
+          "Diferencia visual con <b>Adapter</b>: en <i>Bridge</i> existe la interfaz <code>Implementor</code> con múltiples implementaciones (incluido un <code>StubCode</code>); en <i>Adapter</i> se delega en una clase <code>Adaptee</code> fija ya existente."
+        ]
+      },
+      {
+        id: "facade", name: "Façade", cat: "Estructural", top: false, freq: "Secundario",
+        trick: "El más simple de dibujar: una caja Façade en el borde de un paquete/subsistema con flechas hacia las clases internas del subsistema.",
+        svg: () => `
+          <svg class="uml" viewBox="0 0 600 205" width="600" height="205">
+            ${cls(20, 68, 105, 58, "Client", [], [])}
+            <rect x="190" y="15" width="385" height="175" rx="8" fill="none" stroke="var(--svg-stroke)" stroke-width="1.3" stroke-dasharray="6,4"/>
+            ${lbl(202, 32, "Subsistema")}
+            ${cls(210, 64, 135, 68, "Facade", [], ["+operacionAltoNivel()"])}
+            ${cls(415, 34, 135, 46, "ClaseInternaA", [], [])}
+            ${cls(415, 92, 135, 46, "ClaseInternaB", [], [])}
+            ${cls(415, 146, 135, 38, "ClaseInternaC", [], [])}
+            ${line(125, 97, 210, 97, { end: "open-arrow" })}
+            ${line(345, 85, 415, 56, { end: "open-arrow" })}
+            ${line(345, 98, 415, 114, { end: "open-arrow" })}
+            ${line(345, 112, 415, 162, { end: "open-arrow" })}
+          </svg>
+        `,
+        seq: [
+          "<code>Client</code> llama únicamente a <code>facade.operacionAltoNivel()</code>.",
+          "<code>Facade</code> coordina las llamadas internas a <code>ClaseInternaA</code>, <code>B</code> y <code>C</code> y devuelve el resultado."
+        ],
+        tips: [
+          "No tiene herencia ni interfaz compartida con las clases internas; solo simplifica y cierra el acceso al subsistema."
+        ]
+      },
+      {
+        id: "singleton", name: "Singleton", cat: "Creación", top: false, freq: "Opcional",
+        trick: "Una sola caja con 3 detalles obligatorios: atributo estático privado subrayado (-instance), constructor privado (en Java) y método estático público subrayado (+getInstance()).",
+        svg: () => `
+          <svg class="uml" viewBox="0 0 540 160" width="540" height="160">
+            ${cls(35, 22, 235, 112, "Singleton", ["_S_-instance : Singleton"], ["-Singleton()", "_S_+getInstance() : Singleton", "+doSomething()"])}
+            ${note(305, 32, 210, ["if (instance == null):", "  instance = new Singleton()", "return instance"])}
+            ${line(270, 96, 305, 64, { dashed: true })}
+          </svg>
+        `,
+        seq: [
+          "<code>Client</code> llama al método de clase <code>Singleton.getInstance()</code>.",
+          "Si <code>instance</code> es nulo, se crea una única vez; siempre devuelve la misma referencia.",
+          "<code>Client</code> invoca <code>doSomething()</code> sobre esa instancia."
+        ],
+        tips: [
+          "Recuerda <b>subrayar</b> <code>-instance</code> y <code>+getInstance()</code> (indica miembros estáticos en UML)."
+        ]
+      }
+    ];
+
+    let currentFilter = "all";
+    let mastered = new Set(JSON.parse(localStorage.getItem("is_unizar_uml_mastered") || "[]"));
+    let coveredState = {};
+
+    function saveMastered() {
+      localStorage.setItem("is_unizar_uml_mastered", JSON.stringify([...mastered]));
+      document.getElementById("mastered-count").textContent = mastered.size;
+    }
+
+    function setFilter(f, btn) {
+      currentFilter = f;
+      document.querySelectorAll("#filter-btns button").forEach(b => b.className = "btn");
+      btn.className = "btn btn-primary";
+      render();
+    }
+
+    function setAllCovered(val) {
+      PATTERNS.forEach(p => coveredState[p.id] = val);
+      render();
+    }
+
+    function toggleCover(id) {
+      coveredState[id] = !coveredState[id];
+      const wrap = document.getElementById("wrap-" + id);
+      const btn = document.getElementById("btn-" + id);
+      if (coveredState[id]) {
+        wrap.classList.add("covered");
+        btn.textContent = "Destapar diagrama";
+      } else {
+        wrap.classList.remove("covered");
+        btn.textContent = "Tapar diagrama";
+      }
+    }
+
+    function toggleMastered(id, checked) {
+      if (checked) mastered.add(id);
+      else mastered.delete(id);
+      saveMastered();
+      document.getElementById("card-" + id).classList.toggle("mastered", checked);
+    }
+
+    function render() {
+      const grid = document.getElementById("cards-grid");
+      const list = PATTERNS.filter(p => {
+        if (currentFilter === "all") return true;
+        if (currentFilter === "top") return p.top;
+        return p.cat === currentFilter;
+      });
+
+      grid.innerHTML = list.map(p => {
+        const isCov = !!coveredState[p.id];
+        const isMas = mastered.has(p.id);
+        return `
+          <article id="card-${p.id}" class="p-card ${isMas ? 'mastered' : ''}">
+            <div class="p-head">
+              <div class="p-title-wrap">
+                <h2 class="p-title">${p.name}</h2>
+                <span class="pill">${p.cat}</span>
+                <span class="pill ${p.top ? 'pill-top' : ''}">${p.top ? '★ ' : ''}${p.freq}</span>
+              </div>
+              <div class="p-actions">
+                <label class="check-lbl">
+                  <input type="checkbox" ${isMas ? 'checked' : ''} onchange="toggleMastered('${p.id}', this.checked)"/>
+                  Ya me lo sé
+                </label>
+                <button id="btn-${p.id}" class="btn" onclick="toggleCover('${p.id}')">
+                  ${isCov ? 'Destapar diagrama' : 'Tapar diagrama'}
+                </button>
+              </div>
+            </div>
+
+            <div class="p-trick"><strong>Truco para dibujarlo:</strong> ${p.trick}</div>
+
+            <div id="wrap-${p.id}" class="diagram-wrap ${isCov ? 'covered' : ''}">
+              <div class="cover-placeholder">
+                <p style="margin:0 0 10px;"><strong>Diagrama tapado</strong> — Dibújalo ahora en papel (clases, flechas y pasos de secuencia).</p>
+                <button class="btn btn-primary" onclick="toggleCover('${p.id}')">Destapar para corregir</button>
+              </div>
+              <div class="svg-holder">${p.svg()}</div>
+              <div class="details-box">
+                <div>
+                  <h4>Orden en Diagrama de Secuencia</h4>
+                  <ol>${p.seq.map(s => `<li>${s}</li>`).join('')}</ol>
+                </div>
+                <div>
+                  <h4>Detalles clave de examen (Unizar)</h4>
+                  <ul>${p.tips.map(t => `<li>${t}</li>`).join('')}</ul>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    saveMastered();
+    render();
+  </script>
+</body>
+</html>

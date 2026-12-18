@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test de Patrones de Diseño (81 casos) — IS Unizar</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --surface: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --error: #dc2626;
+      --error-bg: #fee2e2;
+      --badge-bg: #dbeafe;
+      --badge-fg: #1d4ed8;
+      --exam-bg: #fef3c7;
+      --exam-fg: #92400e;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --surface: #0f172a;
+        --border: #334155;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --primary: #3b82f6;
+        --primary-fg: #ffffff;
+        --success: #22c55e;
+        --success-bg: rgba(34, 197, 94, 0.14);
+        --error: #ef4444;
+        --error-bg: rgba(239, 68, 68, 0.14);
+        --badge-bg: rgba(59, 130, 246, 0.2);
+        --badge-fg: #93c5fd;
+        --exam-bg: rgba(245, 158, 11, 0.18);
+        --exam-fg: #fcd34d;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 14px 40px;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--badge-bg);
+      color: var(--badge-fg);
+      margin-bottom: 6px;
+    }
+
+    .exam-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--exam-bg);
+      color: var(--exam-fg);
+    }
+
+    h1 { margin: 0; font-size: 1.45rem; }
+    h2 { margin: 0; font-size: 1.12rem; }
+    .subtitle { margin: 4px 0 0; font-size: 0.86rem; color: var(--muted); }
+
+    .scores {
+      display: flex;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .score-pill {
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button, select, input {
+      font-family: inherit;
+      font-size: 0.84rem;
+    }
+
+    .btn {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover:not(:disabled) { opacity: 0.88; }
+    .btn:disabled { opacity: 0.55; cursor: default; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
+
+    select {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .q-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .q-tag {
+      font-size: 0.78rem;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .link-btn:hover { text-decoration: underline; }
+
+    .scenario-text {
+      margin: 10px 0 0;
+      font-size: 0.94rem;
+    }
+
+    .hint-box {
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .mc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .mc-option {
+      text-align: left;
+      padding: 12px 15px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .mc-option:hover:not(:disabled) { border-color: var(--primary); }
+    .mc-option.correct { border-color: var(--success); background: var(--success-bg); }
+    .mc-option.wrong { border-color: var(--error); background: var(--error-bg); }
+    .mc-option.dim { opacity: 0.5; }
+
+    .text-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .text-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .patterns-list {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .feedback {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      font-size: 0.88rem;
+    }
+
+    .feedback.ok { border-color: var(--success); background: var(--success-bg); }
+    .feedback.ko { border-color: var(--error); background: var(--error-bg); }
+
+    .feedback-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .card-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .rnf-text { font-size: 0.82rem; color: var(--muted); font-weight: 500; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 16px 0;
+      text-align: center;
+    }
+
+    .stat-box {
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .stat-num {
+      font-size: 1.6rem;
+      font-weight: 800;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .stat-lbl { font-size: 0.78rem; color: var(--muted); }
+
+    .mistake-item {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-top: 10px;
+      font-size: 0.84rem;
+    }
+
+    .ok-color { color: var(--success); }
+    .ko-color { color: var(--error); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <header class="card">
+      <div class="header-top">
+        <div>
+          <span class="badge">IS · Unizar · Ponderado con exámenes 16/17 – 25/26</span>
+          <h1>Test de Patrones de Diseño (81 casos)</h1>
+          <p class="subtitle">Los patrones que más caen en los exámenes de Unizar (Proxy, Composite, Command, Abstract Factory, Adapter, Observer) tienen mayor peso.</p>
+        </div>
+        <div class="scores">
+          <span class="score-pill">Aciertos: <strong id="score-ok" class="ok-color">0</strong></span>
+          <span class="score-pill">Fallos: <strong id="score-ko" class="ko-color">0</strong></span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="btn-group">
+          <button id="mode-mc" class="btn btn-primary" onclick="setMode('mc')">4 Opciones</button>
+          <button id="mode-text" class="btn" onclick="setMode('text')">Escribir patrón (Modo Examen)</button>
+        </div>
+        <div class="btn-group">
+          <select id="category-filter" onchange="restartQuiz()">
+            <option value="all">Todos los casos (81)</option>
+            <option value="exam">Solo exámenes reales Unizar (22)</option>
+            <option value="top">Solo Top Frecuentes en examen (59)</option>
+            <option value="Estructural">Estructurales (38)</option>
+            <option value="Comportamiento">Comportamiento (31)</option>
+            <option value="Creación">Creación (12)</option>
+          </select>
+          <select id="limit-filter" onchange="restartQuiz()">
+            <option value="all">Tanda completa</option>
+            <option value="15">Tanda rápida (15)</option>
+            <option value="30">Tanda media (30)</option>
+          </select>
+          <button class="btn" onclick="restartQuiz()">Reiniciar</button>
+        </div>
+      </div>
+    </header>
+
+    <div id="progress-wrap">
+      <div class="progress-meta">
+        <span id="progress-label">Pregunta 1 de 81</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div id="progress-bar" class="progress-fill"></div>
+      </div>
+    </div>
+
+    <main id="quiz-card" class="card">
+      <div class="q-meta">
+        <div class="btn-group">
+          <span id="q-tag" class="q-tag">Escenario #1</span>
+          <span id="q-exam-badge" class="exam-badge hidden">Basado en examen real Unizar</span>
+        </div>
+        <button id="hint-btn" class="link-btn" onclick="toggleHint()">Ver pista</button>
+      </div>
+
+      <h2 id="q-title"></h2>
+      <p id="q-scenario" class="scenario-text"></p>
+
+      <div id="hint-box" class="hint-box hidden"></div>
+
+      <div id="mc-area" class="mc-grid"></div>
+
+      <div id="text-area" class="hidden">
+        <div class="text-row">
+          <input
+            id="text-input"
+            class="text-input"
+            type="text"
+            autocomplete="off"
+            placeholder="Escribe el patrón (ej. Proxy, Composite, Command, Adapter...)"
+          />
+          <button id="text-submit" class="btn btn-primary" onclick="submitTextAnswer()">Comprobar</button>
+        </div>
+        <div class="patterns-list">
+          Patrones del temario: Composite, Adapter, Bridge, Façade, Proxy, Command, Observer, Mediator, Strategy, Abstract Factory, Singleton.
+        </div>
+      </div>
+
+      <div id="feedback-box" class="feedback hidden"></div>
+
+      <div class="card-footer">
+        <span id="q-rnf" class="rnf-text"></span>
+        <button id="next-btn" class="btn btn-primary hidden" onclick="nextQuestion()">Siguiente escenario →</button>
+      </div>
+    </main>
+
+    <section id="results-card" class="card hidden">
+      <h2>Resultado del test</h2>
+      <p id="results-summary" class="subtitle"></p>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div id="res-pct" class="stat-num">0%</div>
+          <div class="stat-lbl">Nota</div>
+        </div>
+        <div class="stat-box">
+          <div id="res-ok" class="stat-num ok-color">0</div>
+          <div class="stat-lbl">Aciertos</div>
+        </div>
+        <div class="stat-box">
+          <div id="res-ko" class="stat-num ko-color">0</div>
+          <div class="stat-lbl">Fallos</div>
+        </div>
+      </div>
+
+      <div id="mistakes-wrap"></div>
+
+      <div class="card-footer">
+        <div class="btn-group">
+          <button id="retry-wrong-btn" class="btn btn-primary hidden" onclick="retryMistakes()">Repasar solo los fallos</button>
+          <button class="btn" onclick="restartQuiz()">Nueva tanda aleatoria</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const ALL_PATTERNS = [
+      "Composite", "Adapter", "Bridge", "Façade", "Proxy",
+      "Command", "Observer", "Mediator", "Strategy",
+      "Abstract Factory", "Singleton"
+    ];
+
+    const TOP_PATTERNS = new Set([
+      "Proxy", "Composite", "Command", "Abstract Factory", "Adapter", "Observer"
+    ]);
+
+    const ALIASES = {
+      "Composite": ["composite"],
+      "Adapter": ["adapter", "wrapper", "adaptador"],
+      "Bridge": ["bridge", "handle/body", "puente"],
+      "Façade": ["facade", "façade", "fachada"],
+      "Proxy": ["proxy", "proxy virtual", "proxy remoto", "proxy de proteccion", "proxy proteccion", "proxy de seguridad"],
+      "Command": ["command", "comando"],
+      "Observer": ["observer", "observador", "publish and subscribe", "publish/subscribe"],
+      "Mediator": ["mediator", "mediador"],
+      "Strategy": ["strategy", "estrategia"],
+      "Abstract Factory": ["abstract factory", "factoria abstracta", "factoría abstracta"],
+      "Singleton": ["singleton"]
+    };
+
+    const CONFUSABLES = {
+      "Proxy": ["Façade", "Adapter", "Bridge", "Singleton"],
+      "Composite": ["Mediator", "Abstract Factory", "Façade", "Observer"],
+      "Command": ["Strategy", "Observer", "Mediator", "Proxy"],
+      "Abstract Factory": ["Singleton", "Composite", "Bridge", "Strategy"],
+      "Adapter": ["Bridge", "Façade", "Proxy", "Strategy"],
+      "Observer": ["Mediator", "Command", "Composite", "Proxy"],
+      "Mediator": ["Observer", "Façade", "Composite", "Command"],
+      "Strategy": ["Bridge", "Command", "Adapter", "Abstract Factory"],
+      "Bridge": ["Adapter", "Strategy", "Proxy", "Façade"],
+      "Façade": ["Proxy", "Adapter", "Mediator", "Bridge"],
+      "Singleton": ["Abstract Factory", "Proxy", "Façade", "Mediator"]
+    };
+
+    // 81 preguntas ponderadas según frecuencia real en los exámenes 16/17–25/26 de Unizar:
+    // Proxy (11), Composite (11), Command (10), Abstract Factory (9), Adapter (9), Observer (9),
+    // Mediator (6), Strategy (6), Bridge (4), Façade (3), Singleton (3)
+    const QUESTIONS = [
+      // ===================== PROXY (11) =====================
+      {
+        title: "Acceso a datos de pacientes según rol en un hospital",
+        category: "Estructural", answer: "Proxy", exam: "Examen 16/17 C1 y 21/22 C1",
+        scenario: "Un hospital quiere un sistema unificado para acceder a la información de pacientes mediante una interfaz común con una única operación consultar(DNI, login). Según el login del usuario, conserjería solo puede ver la habitación, cocina ve habitación y dieta, y los médicos ven también el historial médico.",
+        hint: "Control de acceso según el nivel/rol del usuario detrás de una interfaz común.",
+        rnf: "RNF clave: Seguridad (Proxy de protección)",
+        explanation: "Es un Proxy de protección (seguridad): intercepta la llamada a consultar(DNI, login) con la misma interfaz común, comprueba el nivel de acceso del usuario y delega solo en el objeto real permitido."
+      },
+      {
+        title: "Consulta de clientes en un centro de fisioterapia por perfil",
+        category: "Estructural", answer: "Proxy", exam: "Examen 18/19 C1 (solución oficial)",
+        scenario: "En un centro de fisioterapia, todos los empleados usan una única operación consultar(DNI, login) bajo una interfaz común. Los conserjes solo ven las citas; administración ve citas y tarifa negociada; los fisioterapeutas ven citas e historial médico.",
+        hint: "Misma interfaz de consulta que filtra o restringe qué objeto real atiende según el login.",
+        rnf: "RNF clave: Seguridad (Proxy de protección)",
+        explanation: "Solución oficial del examen 18/19 C1: ConsultasProxy hereda de ConsultasCentro, valida el NivelAcceso del usuario y redirige a ConsultasConserjeria, ConsultasFisioterapia o ConsultasAdministracion."
+      },
+      {
+        title: "Servidor de mapas unificado España–Francia con IP autorizada",
+        category: "Estructural", answer: "Proxy", exam: "Examen 24/25 C1",
+        scenario: "Una app React debe pintar carreteras servidas por los institutos geográficos de España y Francia. Ambos servidores tienen exactamente la misma interfaz getFeature(extension, tipo), pero solo aceptan peticiones desde IPs previamente autorizadas. Se interpone un único servidor intermedio con esa misma interfaz getFeature para simplificar al cliente y gestionar la seguridad por IP.",
+        hint: "Mantiene exactamente la misma interfaz getFeature y actúa como representante autorizado ante servidores remotos.",
+        rnf: "RNF clave: Seguridad y transparencia de acceso (Proxy remoto/protección)",
+        explanation: "Proxy (remoto + protección): mantiene exactamente la misma interfaz getFeature que los servidores reales, evita que el cliente gestione la seguridad por IP y redirige la petición al servidor real correspondiente."
+      },
+      {
+        title: "Visor web de imágenes de alta resolución bajo demanda",
+        category: "Estructural", answer: "Proxy", exam: null,
+        scenario: "En un visor de documentos con cientos de fotos muy pesadas, cargarlas todas al abrir bloquea la aplicación. Quieres usar un representante ligero con la misma interfaz que la imagen real y que solo cargue los bytes pesados de disco cuando el usuario pida visualizarla.",
+        hint: "Retrasa la creación/carga costosa de un objeto pesado hasta que realmente se necesita.",
+        rnf: "RNF clave: Eficiencia (Proxy virtual)",
+        explanation: "Proxy virtual (ejemplo oficial de las diapositivas): aplaza la instanciación de HighResolutionImage hasta la primera invocación de showImage()."
+      },
+      {
+        title: "Caché local para consultar cotizaciones en un servidor remoto",
+        category: "Estructural", answer: "Proxy", exam: null,
+        scenario: "Una aplicación de escritorio consulta datos de un objeto que reside en un servidor remoto con latencia alta y cuya información cambia poco. Quieres poner un objeto local con la misma interfaz que cachee resultados recientes para minimizar el tráfico de red.",
+        hint: "Representante local de un objeto remoto que además cachea para reducir comunicaciones.",
+        rnf: "RNF clave: Minimizar comunicaciones (Proxy remoto)",
+        explanation: "Proxy remoto: representa localmente a un objeto en otro espacio de direcciones y permite cacheo para minimizar las comunicaciones de red."
+      },
+      {
+        title: "Control de permisos sobre expedientes judiciales",
+        category: "Estructural", answer: "Proxy", exam: null,
+        scenario: "Distintos usuarios (jueces, secretarios, abogados) acceden al mismo objeto ExpedienteJudicial, pero algunos métodos como editarSentencia() solo pueden invocarlos los jueces. Quieres controlar el acceso sin modificar el código de ExpedienteJudicial y manteniendo su interfaz.",
+        hint: "Interceptar llamadas a un objeto real para comprobar permisos manteniendo la misma interfaz.",
+        rnf: "RNF clave: Seguridad (Proxy de protección)",
+        explanation: "Proxy de protección: envuelve al objeto real bajo la misma interfaz y verifica los derechos de acceso antes de delegar la operación."
+      },
+      {
+        title: "Carga diferida de modelos 3D en un videojuego",
+        category: "Estructural", answer: "Proxy", exam: null,
+        scenario: "Un mapa de mundo abierto tiene miles de modelos 3D pesados. Para no agotar la RAM al arrancar, cada objeto en escena es un sustituto ligero con la misma interfaz render() que solo carga la malla y texturas reales cuando el jugador se acerca lo suficiente.",
+        hint: "Sustituto ligero que retrasa una inicialización costosa hasta que se invoca el método real.",
+        rnf: "RNF clave: Eficiencia (Proxy virtual)",
+        explanation: "Proxy virtual: optimiza memoria y tiempo de arranque creando el objeto pesado solo bajo demanda."
+      },
+      {
+        title: "Acceso controlado a la base de datos de nóminas universitarias",
+        category: "Estructural", answer: "Proxy", exam: null,
+        scenario: "Un portal universitario expone una interfaz única ConsultarEmpleado. Si entra un alumno solo devuelve el despacho y correo del profesor; si entra Recursos Humanos devuelve además salario y contrato. El objeto que recibe la petición comprueba el rol antes de delegar.",
+        hint: "Misma interfaz pública para todos los perfiles, filtrando/controlando el acceso según el usuario.",
+        rnf: "RNF clave: Seguridad (Proxy de protección)",
+        explanation: "Proxy de protección: protege y regula el acceso al objeto real según el perfil del invocador."
+      },
+      {
+        title: "Representante local de una impresora en red corporativa",
+        category: "Estructural", answer: "Proxy", exam: null,
+        scenario: "Los clientes llaman a imprimir(doc) como si la impresora fuera un objeto local, pero realmente un intermediario con la misma interfaz serializa el documento, gestiona la conexión de red y lo envía al servidor remoto de impresión.",
+        hint: "Transparencia de localización para un objeto que vive en otra máquina.",
+        rnf: "RNF clave: Transparencia y control de comunicaciones (Proxy remoto)",
+        explanation: "Proxy remoto: oculta al cliente que el objeto real está en otro espacio de direcciones."
+      },
+      {
+        title: "Restricción de operaciones críticas en un cajero según autenticación",
+        category: "Estructural", answer: "Proxy", exam: null,
+        scenario: "El objeto CuentaBancaria tiene operaciones de consulta y transferencia. Quieres interponer una clase con la misma interfaz que permita consultar libremente al usuario autenticado, pero bloquee transferencias superiores a 1.000€ salvo que haya validación biométrica.",
+        hint: "Misma interfaz que CuentaBancaria para validar condiciones de seguridad antes de delegar.",
+        rnf: "RNF clave: Seguridad (Proxy de protección)",
+        explanation: "Proxy de protección: intercepta las llamadas y aplica controles de seguridad sin alterar la clase real."
+      },
+      {
+        title: "Vista previa ligera de vídeos largos en una biblioteca multimedia",
+        category: "Estructural", answer: "Proxy", exam: null,
+        scenario: "Una galería muestra 500 vídeos de varios gigabytes. Al abrir la galería solo se muestran metadatos (título, duración); el objeto real que abre y decodifica el flujo de vídeo solo se instancia si el usuario pulsa reproducir().",
+        hint: "Objeto ligero con la misma interfaz que evita cargar el recurso pesado hasta que se usa.",
+        rnf: "RNF clave: Eficiencia (Proxy virtual)",
+        explanation: "Proxy virtual: evita el coste de carga/decodificación de los 500 vídeos si el usuario solo reproduce uno."
+      },
+
+      // ===================== COMPOSITE (11) =====================
+      {
+        title: "Red de cajeros automáticos agrupados en sectores geográficos",
+        category: "Estructural", answer: "Composite", exam: "Examen 16/17 C2",
+        scenario: "Un banco gestiona cajeros agrupados en secciones geográficas, que a su vez pueden agruparse en secciones mayores junto con cajeros sueltos. Cada cajero tiene estado NORMAL o FALTA_METALICO. Las secciones se tratan exactamente igual que un cajero individual: su estado es FALTA_METALICO si alguno de sus elementos lo está y su ID concatena los IDs con falta de metálico.",
+        hint: "Jerarquía recursiva todo-parte donde los sectores se tratan igual que los cajeros individuales.",
+        rnf: "RNF clave: Escalabilidad",
+        explanation: "Composite (examen 16/17 C2): Cajero es Leaf y Sector es Composite; ambos heredan de una clase abstracta común para que el cliente consulte getEstado() y getId() de forma uniforme."
+      },
+      {
+        title: "Catálogo de datos abiertos de la Universidad de Zaragoza",
+        category: "Estructural", answer: "Composite", exam: "Examen 19/20 C1 y 24/25 C2",
+        scenario: "Un catálogo de datos abiertos puede contener directamente conjuntos de datos (título, autor, contenido) e integrar otros subcatálogos (Universidad -> EINA -> DIIS). Al buscar una cadena de texto, un conjunto busca en sus campos y un catálogo propaga la búsqueda a sus conjuntos y subcatálogos devolviendo los resultados con la ruta de catálogos.",
+        hint: "Catálogos que contienen conjuntos de datos y otros subcatálogos, respondiendo todos a la misma operación buscar().",
+        rnf: "RNF clave: Escalabilidad",
+        explanation: "Composite (examen repetido en 19/20 C1 y 24/25 C2): ConjuntoDatos es Leaf y Catalogo es Composite, compartiendo la operación uniforme buscar(texto)."
+      },
+      {
+        title: "Dispensadores de agua fría de la EINA agrupados por sectores",
+        category: "Estructural", answer: "Composite", exam: "Examen 22/23 C2",
+        scenario: "La EINA monitoriza dispensadores de agua (estado NORMAL o REVISION) agrupados en sectores y subsectores que también pueden contener dispensadores sueltos. Los sectores deben tratarse exactamente igual que un dispensador individual para consultar su estado y obtener un identificador compuesto con los elementos en REVISION.",
+        hint: "Árbol recursivo de sectores y dispensadores con tratamiento uniforme.",
+        rnf: "RNF clave: Escalabilidad",
+        explanation: "Composite (examen 22/23 C2 Parte 1): trata uniformemente dispensadores individuales (Leaf) y sectores/subsectores (Composite)."
+      },
+      {
+        title: "Detectores de humo ópticos e iónicos agrupados por zonas",
+        category: "Estructural", answer: "Composite", exam: null,
+        scenario: "Un sistema contra incendios agrupa detectores de humo ópticos e iónicos en Zonas (despacho, planta, edificio), pudiendo una zona contener otras subzonas. Se exige que cualquier Zona se pueda consultar exactamente igual que un detector individual.",
+        hint: "Ejercicio clásico de clase (5.6 Escenario A): árbol de zonas y sensores tratados igual.",
+        rnf: "RNF clave: Escalabilidad",
+        explanation: "Composite: detectores como hojas (Leaf) y zonas como compuestos (Composite) con interfaz común."
+      },
+      {
+        title: "Editor gráfico con figuras simples y agrupaciones anidadas",
+        category: "Estructural", answer: "Composite", exam: null,
+        scenario: "En una app de dibujo vectorial hay figuras simples (Línea, Círculo) y Dibujos compuestos que contienen figuras y otros dibujos anidados. El cliente llama a dibujar() sobre cualquier elemento sin distinguir si es simple o compuesto.",
+        hint: "Ejemplo oficial de las diapositivas: Graphic, Line, Circle y Picture.",
+        rnf: "RNF clave: Escalabilidad",
+        explanation: "Composite: permite construir estructuras en árbol de profundidad y anchura arbitrarias tratando hojas y compuestos uniformemente."
+      },
+      {
+        title: "Herramienta de modelado con subsistemas y clases",
+        category: "Estructural", answer: "Composite", exam: null,
+        scenario: "Un software se modela mediante subsistemas que pueden contener clases y/u otros subsistemas anidados. La operación mostrar() en una clase devuelve su nombre y en un subsistema concatena el nombre de todos sus elementos contenidos.",
+        hint: "Ejercicio 5.4 de las diapositivas: subsistemas anidados y clases con operación mostrar().",
+        rnf: "RNF clave: Escalabilidad",
+        explanation: "Composite: Clase es Leaf y Subsistema es Composite, heredando ambos de Elemento con mostrar()."
+      },
+      {
+        title: "Herramienta de planificación con actividades y tareas",
+        category: "Estructural", answer: "Composite", exam: null,
+        scenario: "Un proyecto se divide en Actividades que pueden descomponerse en subactividades o Tareas atómicas. Tanto las tareas como las actividades deben responder de forma uniforme a calcularDuracion() y mostrar().",
+        hint: "Ejercicio 5.5 de las diapositivas: árbol todo-parte de actividades y tareas.",
+        rnf: "RNF clave: Escalabilidad",
+        explanation: "Composite: permite calcular duración o mostrar información recursivamente sin que el cliente distinga entre tarea y actividad."
+      },
+      {
+        title: "Sistema de archivos con ficheros y carpetas anidadas",
+        category: "Estructural", answer: "Composite", exam: null,
+        scenario: "Quieres modelar un explorador de disco donde las Carpetas contienen Ficheros y otras Carpetas a cualquier profundidad. Al invocar calcularTamano(), un fichero devuelve sus bytes y una carpeta suma el tamaño de todos sus hijos.",
+        hint: "Árbol recursivo de ficheros y carpetas compartiendo la operación calcularTamano().",
+        rnf: "RNF clave: Escalabilidad",
+        explanation: "Composite: el ejemplo más clásico de jerarquía todo-parte uniforme."
+      },
+      {
+        title: "Organigrama de una empresa para calcular masa salarial",
+        category: "Estructural", answer: "Composite", exam: null,
+        scenario: "Una empresa tiene Empleados individuales y Departamentos que agrupan empleados y subdepartamentos. Se requiere que la operación getCosteSalarial() funcione igual tanto si se invoca sobre un empleado como sobre un departamento o toda la empresa.",
+        hint: "Jerarquía recursiva donde hojas y grupos responden a la misma operación.",
+        rnf: "RNF clave: Escalabilidad",
+        explanation: "Composite: trata a Empleados (Leaf) y Departamentos (Composite) bajo la misma interfaz UnidadOrganizativa."
+      },
+      {
+        title: "Menús y submenús anidados en una barra de herramientas",
+        category: "Estructural", answer: "Composite", exam: null,
+        scenario: "Una aplicación tiene opciones de menú simples (Guardar, Salir) y Submenús desplegables que contienen opciones y otros submenús. El renderizador llama a pintar() sobre todos los elementos sin distinguir si son hojas o submenús.",
+        hint: "Estructura arbórea de elementos simples y contenedores con la misma interfaz pintar().",
+        rnf: "RNF clave: Escalabilidad",
+        explanation: "Composite: modela menús de profundidad arbitraria con tratamiento uniforme."
+      },
+      {
+        title: "Cajas de paquetería que contienen productos y cajas más pequeñas",
+        category: "Estructural", answer: "Composite", exam: null,
+        scenario: "En una tienda online un pedido puede ser un Producto suelto o una Caja que contiene productos y otras cajas dentro. Quieres llamar a calcularPrecioTotal() sobre el paquete principal y que se calcule recursivamente sin saber cuántos niveles de cajas hay.",
+        hint: "Todo-parte recursivo con una única operación uniforme calcularPrecioTotal().",
+        rnf: "RNF clave: Escalabilidad",
+        explanation: "Composite: Producto (Leaf) y Caja (Composite) implementan la misma interfaz ElementoPedido."
+      },
+
+      // ===================== COMMAND (10) =====================
+      {
+        title: "Cola de procesamiento por lotes de imágenes pesadas",
+        category: "Comportamiento", answer: "Command", exam: "Examen 17/18 C1",
+        scenario: "Se necesita una cola de tareas genéricas para ejecutar secuencialmente procesamientos intensivos sobre imágenes grandes en modo batch sin interacción del usuario (salvo configurar y lanzar la secuencia). Inicialmente habrá suavizado y renderizado, y se añadirán nuevos tipos en el futuro.",
+        hint: "Cola genérica de tareas en modo batch encapsulando cada operación como objeto.",
+        rnf: "RNF clave: Modo batch y extensibilidad",
+        explanation: "Command (examen 17/18 C1): cada procesamiento (Suavizado, Renderizado) es un ConcreteCommand con execute() que opera sobre la Imagen (Receiver), encolado en un Invoker para ejecución por lotes."
+      },
+      {
+        title: "Menú contextual extensible para editor de notas móvil",
+        category: "Comportamiento", answer: "Command", exam: "Examen 19/20 C2",
+        scenario: "Quieres añadir a una app de notas un menú contextual con acciones de edición sobre el texto (negrita, cursiva, subrayado). El diseño debe ser flexible para añadir nuevas acciones en el futuro y reutilizar la infraestructura del menú en otras aplicaciones distintas.",
+        hint: "Desacoplar un menú reutilizable (invocador) de las operaciones concretas sobre la nota (receptor).",
+        rnf: "RNF clave: Reusabilidad y extensibilidad",
+        explanation: "Command (examen 19/20 C2): encapsula cada acción de edición (NegritaCommand, CursivaCommand, SubrayadoCommand) como objeto, desacoplando el Menú (Invoker) de la Nota (Receiver)."
+      },
+      {
+        title: "Procesamiento secuencial por lotes de documentos TIFF históricos",
+        category: "Comportamiento", answer: "Command", exam: "Examen 20/21 C1",
+        scenario: "Un programa procesa documentos históricos digitalizados en TIFF ejecutando una secuencia de tareas sin intervención del usuario salvo la configuración inicial: eliminación de ruido, detección de fuente histórica y OCR, previendo añadir nuevos procesamientos intermedios en el futuro.",
+        hint: "Configurar y ejecutar una secuencia/cola de tareas en modo batch desacopladas del documento.",
+        rnf: "RNF clave: Modo batch",
+        explanation: "Command (examen 20/21 C1): cada procesamiento es un comando encapsulado que se almacena en la secuencia del Invoker y se ejecuta en lote sobre el documento TIFF."
+      },
+      {
+        title: "Control de un toldo motorizado desde mando, sensor y alarmas",
+        category: "Comportamiento", answer: "Command", exam: "Examen 23/24 C2",
+        scenario: "Un toldo motorizado recibe órdenes de desplegarse o plegarse desde distintos orígenes: un mando a distancia, un sensor de fuerza del viento y alarmas horarias de apertura y cierre. Todos ellos deben poder disparar esas órdenes sobre el brazo mecánico motorizado de forma uniforme y desacoplada.",
+        hint: "Encapsular las órdenes (abrir/cerrar) como objetos invocables desde distintos disparadores (mando, sensor, alarmas).",
+        rnf: "RNF clave: Desacoplamiento invocador-receptor",
+        explanation: "Command (examen 23/24 C2): encapsula AbrirToldo y CerrarToldo como comandos que invocan al BrazoMecanico (Receiver), permitiendo que el mando, el sensor y las alarmas actúen como invocadores."
+      },
+      {
+        title: "Editor de texto con historial de Deshacer (Undo) y Rehacer",
+        category: "Comportamiento", answer: "Command", exam: null,
+        scenario: "En un procesador de textos, cada operación del usuario (escribir, borrar, pegar, cambiar fuente) debe quedar registrada en una pila para poder deshacerla (undo) en orden inverso y volver a ejecutarla si el usuario lo solicita.",
+        hint: "Encapsular cada operación como objeto con execute() y undo() para apilarlas.",
+        rnf: "RNF clave: Undo (deshacer)",
+        explanation: "Command: es el patrón por excelencia para implementar pilas de deshacer/rehacer (undo/redo)."
+      },
+      {
+        title: "Infraestructura genérica de menús y botones GUI",
+        category: "Comportamiento", answer: "Command", exam: null,
+        scenario: "Estás creando una biblioteca de botones y barras de menú reutilizable en múltiples aplicaciones. Un MenuItem no debe saber si al hacer clic se pega un texto, se abre un fichero o se cierra la aplicación; solo debe ejecutar el objeto tarea que tenga asignado.",
+        hint: "Ejemplo oficial de las diapositivas: Application, Menu, MenuItem, PasteCommand y Document.",
+        rnf: "RNF clave: Parametrizar clientes con peticiones",
+        explanation: "Command: MenuItem actúa como Invoker y delega en Command.execute(), que llama al Receiver (Document)."
+      },
+      {
+        title: "Mando a distancia programable para dispositivos domésticos",
+        category: "Comportamiento", answer: "Command", exam: null,
+        scenario: "Un mando universal tiene 6 botones configurables. El usuario puede asignar a cada botón cualquier acción (encender TV, subir persiana, poner calefacción) sin que el firmware del botón conozca el dispositivo concreto.",
+        hint: "Botones (Invoker) parametrizados con objetos acción que conocen a cada dispositivo (Receiver).",
+        rnf: "RNF clave: Desacoplamiento y extensibilidad",
+        explanation: "Command: parametriza cada botón con un objeto ConcreteCommand distinto."
+      },
+      {
+        title: "Cola de transacciones bancarias nocturnas (modo batch)",
+        category: "Comportamiento", answer: "Command", exam: null,
+        scenario: "Durante el día se registran miles de operaciones financieras (transferencias, cobros de recibos, comisiones) en una cola persistente, y a medianoche un planificador las ejecuta todas secuencialmente registrando un log de cada una.",
+        hint: "Encolar, registrar y ejecutar peticiones diferidas en modo batch.",
+        rnf: "RNF clave: Modo batch y registro de operaciones",
+        explanation: "Command: encapsula cada transacción como objeto ejecutable, encolable y registrable."
+      },
+      {
+        title: "Sistema de macros grabables en un editor de hojas de cálculo",
+        category: "Comportamiento", answer: "Command", exam: null,
+        scenario: "El usuario puede pulsar 'Grabar macro', realizar una secuencia de acciones (formatear celda, sumar columna, ordenar) y guardarla para reproducir toda la secuencia con un solo clic en otra hoja.",
+        hint: "Guardar acciones como objetos para almacenarlas en una lista y re-ejecutarlas después.",
+        rnf: "RNF clave: Modo batch y reutilización de peticiones",
+        explanation: "Command: al convertir cada acción en objeto, una macro es simplemente una secuencia de comandos."
+      },
+      {
+        title: "Planificador de tareas de mantenimiento en un servidor",
+        category: "Comportamiento", answer: "Command", exam: null,
+        scenario: "Un demonio de servidor permite encolar trabajos heterogéneos (hacer backup, rotar logs, limpiar caché, enviar informe) para ejecutarlos cuando baje la carga de CPU, sin que el planificador conozca los detalles internos de cada trabajo.",
+        hint: "Cola genérica de trabajos donde el planificador solo llama a execute().",
+        rnf: "RNF clave: Modo batch",
+        explanation: "Command: separa la planificación/encolado (Invoker) de la ejecución concreta de cada tarea (ConcreteCommand + Receiver)."
+      },
+
+      // ===================== ABSTRACT FACTORY (9) =====================
+      {
+        title: "Videojuego de carreras de motos y quads",
+        category: "Creación", answer: "Abstract Factory", exam: "Examen 22/23 C1",
+        scenario: "Una empresa de videojuegos desarrolla carreras de distintos vehículos (motos o quads). Cada escenario necesita instanciar de forma coherente tres elementos relacionados: Vehículo (moto o quad), Piloto (de moto o de quad) y Circuito (de motos o de quads), minimizando el acoplamiento en el código cliente.",
+        hint: "Instanciar familias consistentes de objetos relacionados (Vehículo + Piloto + Circuito) según el tipo de juego.",
+        rnf: "RNF clave: Consistencia de familia e independencia de clases concretas",
+        explanation: "Abstract Factory (examen 22/23 C1): define una factoría abstracta con crearVehiculo(), crearPiloto() y crearCircuito(), y factorías concretas FactoriaMotos y FactoriaQuads."
+      },
+      {
+        title: "Videojuego de carreras de coches y lanchas motoras",
+        category: "Creación", answer: "Abstract Factory", exam: "Examen 25/26 C1",
+        scenario: "Un estudio crea juegos de carreras con diferentes temáticas (coches en circuito terrestre o lanchas en circuito marítimo). Se necesita un software base que facilite instanciar consistentemente la familia de objetos de cada partida: Vehículo, Piloto y Vía/Circuito.",
+        hint: "Crear familias completas de objetos compatibles sin llenar el cliente de if/else.",
+        rnf: "RNF clave: Consistencia de familia",
+        explanation: "Abstract Factory (examen 25/26 C1): garantiza que en una carrera marítima nunca se mezclen un piloto de coche con una lancha o un circuito terrestre."
+      },
+      {
+        title: "Gestor de GUI multiplataforma con estilos Android, iOS y WindowsPhone",
+        category: "Creación", answer: "Abstract Factory", exam: "Examen 18/19 C2",
+        scenario: "Un lenguaje para apps móviles multiplataforma necesita un gestor gráfico que soporte múltiples estilos (Look & Feel) según el SO: Android, iOS, WindowsPhone o futuros SO. Cada ventana contiene etiquetas, cajas de texto y botones, y todos los controles de una ventana deben pertenecer al mismo estilo visual.",
+        hint: "Crear familias de widgets (Etiqueta, CajaTexto, Botón) coherentes con el sistema operativo elegido.",
+        rnf: "RNF clave: Independencia de plataforma y consistencia de familia",
+        explanation: "Abstract Factory (examen 18/19 C2 Parte 1): cada factoría concreta (AndroidFactory, iOSFactory...) instancia su familia coherente de botones, etiquetas y cajas de texto."
+      },
+      {
+        title: "Simulador de tráfico para Zaragoza (derecha) y Londres (izquierda)",
+        category: "Creación", answer: "Abstract Factory", exam: null,
+        scenario: "Un simulador crea turismos, motocicletas y autobuses. Para Zaragoza todos deben circular por la derecha; para Londres todos deben circular por la izquierda. El módulo generador estadístico no debe tener condicionales por ciudad ni riesgo de mezclar vehículos incompatibles.",
+        hint: "Ejercicio 5.2 de las diapositivas: familias de vehículos según sentido de circulación.",
+        rnf: "RNF clave: Consistencia de familia",
+        explanation: "Abstract Factory: una factoría abstracta de vehículos con FactoriaDerecha y FactoriaIzquierda desacopla completamente al generador."
+      },
+      {
+        title: "Ensamblaje de coches con piezas de la misma marca (Toyota / Ford)",
+        category: "Creación", answer: "Abstract Factory", exam: null,
+        scenario: "Una aplicación ensambla coches a partir de Motor y Carrocería. Si el cliente selecciona Toyota, tanto el motor como la carrocería deben ser Toyota; si selecciona Ford, ambos deben ser Ford, evitando cadenas if/elif en el cliente.",
+        hint: "Ejemplo oficial de las diapositivas: CarPartFactory, ToyotaFactory y FordFactory.",
+        rnf: "RNF clave: Independencia del proveedor y consistencia",
+        explanation: "Abstract Factory: separa la elección de la marca de la instanciación de cada componente. (Recuerda su desventaja: añadir un nuevo producto como Ruedas obliga a modificar todas las factorías)."
+      },
+      {
+        title: "Tienda de muebles por estilos (Moderno, Victoriano, ArtDecó)",
+        category: "Creación", answer: "Abstract Factory", exam: null,
+        scenario: "Un configurador de habitaciones crea conjuntos de Silla, Sofá y Mesita. Todos los muebles generados para una habitación deben ser del mismo estilo decorativo (Moderno, Victoriano o ArtDecó) y poder añadir nuevos estilos fácilmente.",
+        hint: "Familias de productos relacionados que deben combinar entre sí.",
+        rnf: "RNF clave: Consistencia de familia",
+        explanation: "Abstract Factory: cada estilo es una factoría concreta que crea sillas, sofás y mesitas coherentes."
+      },
+      {
+        title: "Generador de informes en familias de formatos (PDF, HTML, Word)",
+        category: "Creación", answer: "Abstract Factory", exam: null,
+        scenario: "Un motor de reportes construye documentos compuestos por Cabecera, Tabla y PieDePagina. Según el formato elegido (PDF, HTML o DOCX), las tres piezas creadas deben pertenecer al mismo formato sin que el ensamblador conozca las clases concretas.",
+        hint: "Instanciar familias de partes de documento compatibles entre sí.",
+        rnf: "RNF clave: Independencia de formato y consistencia",
+        explanation: "Abstract Factory: PDFFactory, HTMLFactory y DOCXFactory crean familias compatibles de Cabecera, Tabla y Pie."
+      },
+      {
+        title: "Juego de estrategia con facciones (Elfos, Orcos, Humanos)",
+        category: "Creación", answer: "Abstract Factory", exam: null,
+        scenario: "En un juego de estrategia cada facción genera Soldados, Arqueros y Castillos con gráficos y atributos propios. El motor de partida necesita crear unidades y edificios para cada jugador garantizando que correspondan siempre a su facción.",
+        hint: "Crear familias de unidades y edificios ligados a una facción concreta.",
+        rnf: "RNF clave: Consistencia de familia",
+        explanation: "Abstract Factory: FactoriaElfos, FactoriaOrcos y FactoriaHumanos encapsulan la creación de toda la familia de cada facción."
+      },
+      {
+        title: "Suite de conectividad a BD (Conexión, Comando y Lector de la misma BD)",
+        category: "Creación", answer: "Abstract Factory", exam: null,
+        scenario: "Un driver de acceso a datos necesita crear objetos Conexion, SentenciaSQL y LectorResultados que funcionen juntos para el mismo motor (PostgreSQL, MySQL u Oracle), impidiendo mezclar una ConexionMySQL con una SentenciaOracle.",
+        hint: "Asegurar que los 3 objetos instanciados pertenezcan al mismo proveedor de BD.",
+        rnf: "RNF clave: Independencia de proveedor y consistencia",
+        explanation: "Abstract Factory: cada motor de BD provee su factoría concreta que garantiza compatibilidad entre los objetos creados."
+      },
+
+      // ===================== ADAPTER (9) =====================
+      {
+        title: "Integración de pasarela de pagos externa en centro de fisioterapia",
+        category: "Estructural", answer: "Adapter", exam: "Examen 18/19 C1 (solución oficial)",
+        scenario: "El personal de administración de un centro de fisioterapia necesita realizar cargos con tarjeta de crédito a través de una pasarela de pagos externa que ya existe y ofrece un API especializado diferente al que espera nuestra aplicación.",
+        hint: "Conectar nuestra interfaz esperada con un servicio externo ya existente cuya interfaz es incompatible.",
+        rnf: "RNF clave: Reusabilidad",
+        explanation: "Solución oficial del examen 18/19 C1: AdaptadorCargos implementa InterfazCargos y delega en PasarelaPagos.cobrar(numeroTarjeta, cantidad)."
+      },
+      {
+        title: "Conexión de cajeros automáticos con software legado bancario",
+        category: "Estructural", answer: "Adapter", exam: "Examen 16/17 C2",
+        scenario: "Para consultar el saldo de un cliente, los cajeros automáticos deben invocar un software legado del banco central cuya interfaz antigua no coincide con la interfaz moderna del software del cajero y no se puede reescribir.",
+        hint: "Palabra mágica de examen: 'software legado' ya existente con interfaz incompatible.",
+        rnf: "RNF clave: Reusabilidad (reingeniería)",
+        explanation: "Adapter (examen 16/17 C2 Parte B): envuelve el software legado mediante delegación para exponer la interfaz que espera el cajero."
+      },
+      {
+        title: "Integración de sensor Bluetooth de calidad del agua en dispensadores",
+        category: "Estructural", answer: "Adapter", exam: "Examen 22/23 C2",
+        scenario: "Se acopla a cada dispensador de agua un dispositivo comercial externo que se consulta por Bluetooth y devuelve un número real entre 0,0 y 1,0. El software del dispensador espera una interfaz que devuelva el estado NORMAL o REVISION (si el valor es < 0,5).",
+        hint: "Traducir la interfaz de un dispositivo externo ya fabricado a la interfaz esperada por nuestro sistema.",
+        rnf: "RNF clave: Reusabilidad",
+        explanation: "Adapter (examen 22/23 C2 Parte 3): adapta la lectura Bluetooth [0.0, 1.0] del dispositivo externo a la interfaz de estado NORMAL/REVISION del dispensador."
+      },
+      {
+        title: "Matrícula universitaria consultando APIs de distintos ministerios",
+        category: "Estructural", answer: "Adapter", exam: null,
+        scenario: "Para calcular reducciones de matrícula hay que verificar requisitos en servicios ya existentes del Ministerio de Empleo y del Ministerio de Hacienda. Cada ministerio tiene su propia interfaz incompatible que no podemos modificar.",
+        hint: "Ejercicio 5.1 de las diapositivas: unificar interfaces de servicios externos ya existentes.",
+        rnf: "RNF clave: Reusabilidad",
+        explanation: "Adapter (Wrapper): crea un adaptador por cada ministerio para que la aplicación universitaria los invoque mediante una interfaz uniforme."
+      },
+      {
+        title: "Usar una librería matemática legacy en un motor de física nuevo",
+        category: "Estructural", answer: "Adapter", exam: null,
+        scenario: "Tu motor de física trabaja con la interfaz Vector3D(x, y, z), pero quieres reaprovechar una antigua librería probada en producción que recibe arrays de 3 floats con nombres de métodos distintos y sin acceso al código fuente.",
+        hint: "Reutilizar código existente incompatible sin modificarlo.",
+        rnf: "RNF clave: Reusabilidad",
+        explanation: "Adapter: traduce llamadas de la interfaz Target (Vector3D) a los métodos específicos del Adaptee legado."
+      },
+      {
+        title: "Conectar una app de logística con los APIs de Correos, DHL y SEUR",
+        category: "Estructural", answer: "Adapter", exam: null,
+        scenario: "Tu tienda online usa una interfaz interna ServicioEnvio.crearEtiqueta(). Ahora debes integrarla con los SDKs comerciales ya existentes de Correos, DHL y SEUR, cada uno con métodos y parámetros completamente distintos.",
+        hint: "Cada SDK ya existe y tiene interfaz incompatible con tu interfaz Target.",
+        rnf: "RNF clave: Reusabilidad",
+        explanation: "Adapter: un adaptador por transportista traduce crearEtiqueta() a las llamadas específicas de cada SDK."
+      },
+      {
+        title: "Reutilizar un componente de mapas XML en una app que consume JSON",
+        category: "Estructural", answer: "Adapter", exam: null,
+        scenario: "Una empresa adquiere un componente externo ya compilado que devuelve datos geográficos en XML, pero toda la aplicación cliente espera objetos a través de la interfaz ProveedorJSON.",
+        hint: "Envolver un componente ya existente (Wrapper) para traducir su interfaz y formato.",
+        rnf: "RNF clave: Reusabilidad",
+        explanation: "Adapter: convierte la interfaz del componente existente en la interfaz que espera el cliente."
+      },
+      {
+        title: "Integrar un lector de código de barras antiguo en un TPV moderno",
+        category: "Estructural", answer: "Adapter", exam: null,
+        scenario: "El nuevo software de caja espera la interfaz Escaner.leerProducto(), pero los supermercados tienen cientos de lectores antiguos cuyo driver solo ofrece leerTramaSerie(). No se puede cambiar el driver antiguo.",
+        hint: "Hacer que una clase existente con interfaz incompatible trabaje con el nuevo TPV.",
+        rnf: "RNF clave: Reusabilidad",
+        explanation: "Adapter: delega en el driver antiguo traduciendo leerTramaSerie() a leerProducto()."
+      },
+      {
+        title: "Conectar un sistema de autenticación moderno con un servidor LDAP antiguo",
+        category: "Estructural", answer: "Adapter", exam: null,
+        scenario: "Tu aplicación web autentica usuarios mediante la interfaz Autenticador.validar(user, pass), pero la empresa obliga a reutilizar su viejo directorio LDAP corporativo cuya librería usa bindDN() y searchEntry().",
+        hint: "Reingeniería para encajar un sistema ya existente bajo la interfaz esperada.",
+        rnf: "RNF clave: Reusabilidad",
+        explanation: "Adapter: envuelve la librería LDAP existente mediante delegación."
+      },
+
+      // ===================== OBSERVER (9) =====================
+      {
+        title: "Control automático de faros y limpiaparabrisas en un camión",
+        category: "Comportamiento", answer: "Observer", exam: "Examen 25/26 C2",
+        scenario: "Un sensor multifunción en el parabrisas de un camión mide periódicamente el nivel de luz y el nivel de agua. Cuando cambian respecto a unos umbrales, deben activarse o desactivarse automáticamente los faros, los limpiaparabrisas y sus respectivos iconos en el salpicadero.",
+        hint: "Un sujeto (sensor) notifica automáticamente sus cambios de estado a múltiples dependientes (faros, limpias, iconos).",
+        rnf: "RNF clave: Escalabilidad y bajo acoplamiento",
+        explanation: "Observer (examen 25/26 C2): el SensorMultifuncion es el Subject y los Faros, Limpiaparabrisas e Iconos del salpicadero son Observers notificados automáticamente al cambiar las mediciones."
+      },
+      {
+        title: "Múltiples vistas sincronizadas del stock de material escolar",
+        category: "Comportamiento", answer: "Observer", exam: "Examen 23/24 C1",
+        scenario: "Una aplicación gestiona el stock de material de oficina de un colegio y muestra a la vez los datos en una tabla, un gráfico de barras y un gráfico de tartas, facilitando añadir nuevos formatos en el futuro. Al modificar el stock, todas las vistas deben actualizarse automáticamente.",
+        hint: "Un único modelo/sujeto con múltiples vistas que se actualizan automáticamente al cambiar el estado.",
+        rnf: "RNF clave: Escalabilidad",
+        explanation: "Observer (examen 23/24 C1): Stock es el Subject y Tabla, GraficoBarras y GraficoTarta son Observers que reciben update() cuando el stock cambia."
+      },
+      {
+        title: "Gestión de eventos de clic sobre botones en una GUI móvil",
+        category: "Comportamiento", answer: "Observer", exam: "Examen 18/19 C2",
+        scenario: "En una biblioteca GUI multiplataforma, cuando el usuario hace clic sobre un botón, uno o varios manejadores de eventos interesados en ese botón deben ser notificados automáticamente sin que la clase Botón conozca qué acciones concretas realizan.",
+        hint: "Mecanismo publicar/suscribir (listeners) para eventos de interfaz de usuario.",
+        rnf: "RNF clave: Escalabilidad",
+        explanation: "Observer (examen 18/19 C2 Parte 3): el Botón actúa como Subject y los listeners/manejadores suscritos actúan como Observers."
+      },
+      {
+        title: "Zonas de alarma notificadas por sensores para evitar polling",
+        category: "Comportamiento", answer: "Observer", exam: null,
+        scenario: "En un sistema de sensores de humo agrupados por zonas, consultar continuamente todos los sensores (polling) es ineficiente. Quieres que cuando un detector o subzona cambie de estado notifique automáticamente a su zona padre para que actualice su estado cacheado.",
+        hint: "Ejercicio 5.6 Escenario B de las diapositivas: evitar polling mediante notificaciones automáticas.",
+        rnf: "RNF clave: Escalabilidad",
+        explanation: "Observer (combinado con el Composite del escenario A): cada sensor/subzona es Subject y su zona padre se suscribe como Observer."
+      },
+      {
+        title: "Múltiples vistas abiertas de un fichero en un explorador",
+        category: "Comportamiento", answer: "Observer", exam: null,
+        scenario: "Un explorador de archivos muestra el mismo fichero en una ventana de lista y en una ventana de información detallada. Al cambiar el nombre del fichero, todas las ventanas abiertas deben refrescarse automáticamente.",
+        hint: "Ejemplo oficial de las diapositivas: aFile notificando a anInfoView y aListView.",
+        rnf: "RNF clave: Escalabilidad",
+        explanation: "Observer (Publish & Subscribe): el fichero (ConcreteSubject) recorre sus observadores llamando a update() y cada vista recupera el estado con getState() (modelo pull)."
+      },
+      {
+        title: "Panel bursátil con alertas SMS, gráficos y registro al variar una acción",
+        category: "Comportamiento", answer: "Observer", exam: null,
+        scenario: "Cuando cambia el precio de una acción en bolsa, deben actualizarse en tiempo real un ticker web, un servicio de alertas por SMS y un registrador histórico, permitiendo añadir o quitar suscriptores en ejecución.",
+        hint: "Dependencia 1:N donde un cambio de estado dispara notificaciones a múltiples suscriptores.",
+        rnf: "RNF clave: Escalabilidad",
+        explanation: "Observer: desacopla la acción bursátil (Subject) de todos los servicios suscritos (Observers)."
+      },
+      {
+        title: "Vehículos reaccionando automáticamente al cambio de un semáforo",
+        category: "Comportamiento", answer: "Observer", exam: null,
+        scenario: "En un simulador de tráfico, varios coches esperan ante un semáforo. En lugar de que cada coche pregunte constantemente de qué color está el semáforo, cuando el semáforo cambia a verde avisa automáticamente a todos los vehículos suscritos.",
+        hint: "Pregunta extra del ejercicio 5.2 de las diapositivas: 1 semáforo avisando a N vehículos.",
+        rnf: "RNF clave: Escalabilidad",
+        explanation: "Observer: el Semáforo es el Subject y los Vehículos en ese cruce se suscriben/desuscriben como Observers."
+      },
+      {
+        title: "Estación meteorológica que actualiza múltiples pantallas y apps",
+        category: "Comportamiento", answer: "Observer", exam: null,
+        scenario: "Una estación mide temperatura, humedad y presión. Cada vez que toma una nueva lectura, debe notificar automáticamente a una pantalla de condiciones actuales, una pantalla de estadísticas y un módulo de predicción.",
+        hint: "1 sujeto de datos meteorológicos notificando a N pantallas independientes.",
+        rnf: "RNF clave: Escalabilidad",
+        explanation: "Observer: permite añadir nuevas pantallas sin modificar la estación meteorológica."
+      },
+      {
+        title: "Suscripción a notificaciones de bajada de precio en una tienda online",
+        category: "Comportamiento", answer: "Observer", exam: null,
+        scenario: "Los usuarios pueden pulsar 'Avisarme si baja de precio' en un producto. Cuando el administrador actualiza el precio del producto, todos los usuarios apuntados reciben automáticamente una notificación.",
+        hint: "Relación publicar/suscribir 1:N sobre el estado de un producto.",
+        rnf: "RNF clave: Escalabilidad",
+        explanation: "Observer: Producto (Subject) mantiene la lista de usuarios interesados (Observers) y llama a notify() al bajar el precio."
+      },
+
+      // ===================== MEDIATOR (6) =====================
+      {
+        title: "Aplicación de chat con humanos y bots vía servidor central",
+        category: "Comportamiento", answer: "Mediator", exam: "Examen 17/18 C2 y 21/22 C2",
+        scenario: "En una aplicación de chat participan usuarios humanos y bots conversacionales. Por restricciones de firewalls y seguridad, los participantes no pueden comunicarse directamente entre sí (todos con todos), por lo que se conectan a un servidor central que coordina y distribuye los mensajes.",
+        hint: "Reemplazar comunicación muchos a muchos entre colegas (humanos y bots) por un coordinador central 1:N.",
+        rnf: "RNF clave: Mantenibilidad y simplificación de protocolos",
+        explanation: "Mediator (examen repetido en 17/18 C2 y 21/22 C2): el ServidorChat es el Mediator y los Participantes (Humano, Bot) son Colleagues desacoplados que solo hablan con el servidor."
+      },
+      {
+        title: "Casa inteligente con electrodomésticos y reglas cruzadas",
+        category: "Comportamiento", answer: "Mediator", exam: null,
+        scenario: "En una casa domótica, cuando suena la Alarma debe avisar a la Cafetera y a la Tostadora; pero si el Calendario marca festivo no enciende la Cafetera; y si llueve el sensor avisa a Aspersores y Alarma. Todos los aparatos se conocen entre sí (N:M) y no pueden reutilizarse en otra casa.",
+        hint: "Ejercicio 5.3 de las diapositivas: centralizar reglas cruzadas N:M en un controlador central.",
+        rnf: "RNF clave: Mantenibilidad",
+        explanation: "Mediator: convierte el grafo N:M de electrodomésticos en una estrella 1:N alrededor de un controlador central, permitiendo reutilizar cada aparato."
+      },
+      {
+        title: "Diálogo de selección de fuente con widgets interdependientes",
+        category: "Comportamiento", answer: "Mediator", exam: null,
+        scenario: "En un cuadro de diálogo GUI, elegir un elemento en ListBox rellena EntryField y habilita el botón OK; escribir en EntryField deselecciona ListBox. Si los widgets se referencian directamente entre sí, no podrás reutilizarlos en otros diálogos.",
+        hint: "Ejemplo oficial de las diapositivas: FontDialogDirector coordinando ListBox, EntryField y botones.",
+        rnf: "RNF clave: Mantenibilidad y reusabilidad de widgets",
+        explanation: "Mediator: DialogDirector/FontDialogDirector encapsula las interacciones entre widgets, evitando que se conozcan entre sí."
+      },
+      {
+        title: "Torre de control aéreo coordinando aviones en un aeropuerto",
+        category: "Comportamiento", answer: "Mediator", exam: null,
+        scenario: "Decenas de aviones quieren despegar, aterrizar o rodar por pistas. Si cada piloto tuviera que coordinarse directamente con todos los demás aviones sería caótico y peligroso; en su lugar, cada avión solo se comunica con la torre de control, que decide prioridades y permisos.",
+        hint: "Evitar comunicación directa todos-con-todos delegando la coordinación en un objeto central.",
+        rnf: "RNF clave: Mantenibilidad (cuidado: riesgo de mediador monolítico)",
+        explanation: "Mediator: la torre centraliza el protocolo de coordinación entre los colegas (aviones)."
+      },
+      {
+        title: "Formulario de reserva de vuelos con campos dependientes",
+        category: "Comportamiento", answer: "Mediator", exam: null,
+        scenario: "En un formulario web, marcar 'Solo ida' deshabilita la fecha de vuelta y cambia el cálculo de tarifas; elegir 'Clase Business' habilita el selector de asiento gratuito y muestra opciones de menú. Quieres evitar que cada campo conozca al resto de campos.",
+        hint: "Coordinar interacciones cruzadas entre múltiples controles de un formulario desde un objeto central.",
+        rnf: "RNF clave: Mantenibilidad",
+        explanation: "Mediator: los controles solo notifican changed() al mediador del formulario, que actualiza el resto de controles."
+      },
+      {
+        title: "Sala de subastas online coordinando pujas entre compradores",
+        category: "Comportamiento", answer: "Mediator", exam: null,
+        scenario: "En una subasta, múltiples postores envían ofertas y deben conocer cuándo han sido superados o si ganaron, sin tener referencias directas a los demás postores ni comunicarse entre ellos.",
+        hint: "Un subastador central coordina la interacción N:M entre todos los postores.",
+        rnf: "RNF clave: Mantenibilidad",
+        explanation: "Mediator: el Subastador centraliza las reglas y la comunicación entre los postores (colegas)."
+      },
+
+      // ===================== STRATEGY (6) =====================
+      {
+        title: "Selección dinámica de algoritmo de cifrado (RSA / DES) en hospital",
+        category: "Comportamiento", answer: "Strategy", exam: "Examen 16/17 C1 y 21/22 C1",
+        scenario: "Un hospital añade una operación para que los médicos envíen historiales a médicos externos de forma segura, pudiendo seleccionar dinámicamente en tiempo de ejecución el algoritmo de cifrado a utilizar (por ejemplo, RSA o DES) según el nivel de seguridad deseado.",
+        hint: "Familia de algoritmos de cifrado intercambiables en tiempo de ejecución.",
+        rnf: "RNF clave: Eficiencia y flexibilidad en tiempo de ejecución",
+        explanation: "Strategy (examen repetido en 16/17 C1 y 21/22 C1): encapsula RSA, DES y futuros algoritmos bajo una interfaz común AlgoritmoCifrado seleccionable dinámicamente."
+      },
+      {
+        title: "Algoritmos de ordenación intercambiables en una base de datos",
+        category: "Comportamiento", answer: "Strategy", exam: null,
+        scenario: "Un motor de base de datos ordena registros eligiendo en ejecución entre BubbleSort, QuickSort o MergeSort según el volumen de datos y la memoria disponible, permitiendo añadir nuevos algoritmos sin modificar la clase Database.",
+        hint: "Ejemplo oficial de las diapositivas: Database agregando Strategy (BubbleSort, QuickSort, MergeSort).",
+        rnf: "RNF clave: Eficiencia en tiempo de ejecución",
+        explanation: "Strategy: separa la política de elección del algoritmo concreto, mejorando la eficiencia en ejecución."
+      },
+      {
+        title: "Navegador GPS con cálculo de rutas (coche, a pie, transporte público)",
+        category: "Comportamiento", answer: "Strategy", exam: null,
+        scenario: "Una aplicación de mapas calcula la ruta entre dos puntos. El usuario puede cambiar dinámicamente el algoritmo de cálculo (ruta más rápida en coche, ruta a pie, ruta en bicicleta o evitando peajes) sin alterar la clase Navegador.",
+        hint: "Múltiples algoritmos para la misma tarea (calcularRuta) intercambiables según el contexto.",
+        rnf: "RNF clave: Eficiencia y extensibilidad",
+        explanation: "Strategy: cada modo de transporte implementa una estrategia de cálculo de ruta bajo la misma interfaz."
+      },
+      {
+        title: "Compresión de ficheros seleccionable (ZIP, GZIP, LZ4)",
+        category: "Comportamiento", answer: "Strategy", exam: null,
+        scenario: "Una herramienta de backup comprime archivos antes de subirlos. Según la prioridad del usuario (máxima compresión o máxima velocidad), el sistema selecciona en tiempo de ejecución el algoritmo ZIP, GZIP o LZ4.",
+        hint: "Encapsular una familia de algoritmos de compresión intercambiables.",
+        rnf: "RNF clave: Eficiencia en tiempo de ejecución",
+        explanation: "Strategy: el gestor de backup delega la compresión en la estrategia seleccionada."
+      },
+      {
+        title: "Cálculo de gastos de envío con tarifas intercambiables",
+        category: "Comportamiento", answer: "Strategy", exam: null,
+        scenario: "Un carrito de compra calcula el coste del envío aplicando distintas fórmulas según el método elegido por el cliente (estándar por peso, urgente tarifa plana, recogida gratuita o internacional por zonas), sin llenar el carrito de condicionales.",
+        hint: "Familia de algoritmos de cálculo de coste bajo una interfaz común.",
+        rnf: "RNF clave: Extensibilidad y eficiencia",
+        explanation: "Strategy: encapsula cada regla de cálculo de envío en su propia clase estrategia."
+      },
+      {
+        title: "Ajuste de líneas en un editor de texto (rápido vs. calidad tipográfica)",
+        category: "Comportamiento", answer: "Strategy", exam: null,
+        scenario: "Un compositor de texto puede partir párrafos en líneas usando un algoritmo simple y veloz mientras el usuario escribe, o un algoritmo óptimo tipo TeX al imprimir, intercambiando ambos algoritmos dinámicamente.",
+        hint: "Ejemplo clásico mencionado en las diapositivas: partir flujo de texto en líneas con distintos algoritmos.",
+        rnf: "RNF clave: Eficiencia en tiempo de ejecución",
+        explanation: "Strategy: el compositor mantiene una referencia a la estrategia de partición de líneas y la intercambia según el momento."
+      },
+
+      // ===================== BRIDGE (4) =====================
+      {
+        title: "Componente de persistencia XML subcontratado con varias alternativas",
+        category: "Estructural", answer: "Bridge", exam: "Examen 20/21 C2",
+        scenario: "La empresa ABB desarrolla una app web que necesita persistir documentos XML (guardar, recuperar, eliminar por ID), pero aún no decide si usará ficheros, exist-db u Oracle XML. Subcontratan el componente de persistencia a otra empresa para que desarrolle las distintas implementaciones de forma independiente mientras ABB avanza con la app.",
+        hint: "Diseñado por adelantado para desacoplar abstracción e implementaciones que aún no existen o varían independientemente.",
+        rnf: "RNF clave: Extensibilidad futura y eficiencia (comparar implementaciones)",
+        explanation: "Bridge (examen 20/21 C2): a diferencia de Adapter, se diseña por adelantado para permitir que la abstracción de persistencia y sus implementaciones (ficheros, exist-db, Oracle) evolucionen de forma independiente."
+      },
+      {
+        title: "Control de asientos de coche inteligente con StubCode de pruebas",
+        category: "Estructural", answer: "Bridge", exam: null,
+        scenario: "Diseñas el módulo Seat de un coche inteligente. El hardware definitivo aún no está fabricado y en el futuro habrá varios proveedores (AIMSeat, SARTSeat). Necesitas diseñar desde hoy una separación que permita probar con un StubCode y cambiar a la implementación real sin tocar VIP ni Seat.",
+        hint: "Ejemplo oficial de las diapositivas: VIP -> Seat -> SeatImplementation (StubCode, AIMSeat, SARTSeat).",
+        rnf: "RNF clave: Eficiencia (comparar implementaciones) y preparación para el futuro",
+        explanation: "Bridge (Handle/Body): pensado por adelantado para componentes incompletos, no disponibles en pruebas o futuros."
+      },
+      {
+        title: "Figuras geométricas dibujadas en distintos motores gráficos (OpenGL / Vulkan)",
+        category: "Estructural", answer: "Bridge", exam: null,
+        scenario: "Estás diseñando desde cero una librería gráfica con una jerarquía de formas (Círculo, Rectángulo, Polígono) y otra jerarquía independiente de motores de renderizado (OpenGL, DirectX, Vulkan), evitando una explosión combinatoria de subclases como CirculoOpenGL, CirculoVulkan...",
+        hint: "Desacoplar dos dimensiones que varían independientemente (abstracción e implementación) desde el diseño inicial.",
+        rnf: "RNF clave: Extensibilidad y eficiencia",
+        explanation: "Bridge: separa la jerarquía de formas (Abstraction) de la jerarquía de renderizadores (Implementor) mediante composición."
+      },
+      {
+        title: "Sistema de envío de notificaciones con canales intercambiables desde diseño",
+        category: "Estructural", answer: "Bridge", exam: null,
+        scenario: "Diseñas por adelantado un subsistema de alertas (AlertaUrgente, AlertaInformativa) que debe poder enviarse por distintos canales futuros aún en desarrollo (Email, SMS, Push, Slack) sin mezclar tipos de alerta con proveedores de envío.",
+        hint: "Separar abstracción (tipo de alerta) e implementación (canal) por adelantado en el diseño.",
+        rnf: "RNF clave: Extensibilidad futura",
+        explanation: "Bridge: ambas jerarquías pueden crecer de forma independiente."
+      },
+
+      // ===================== FAÇADE (3) =====================
+      {
+        title: "Interfaz unificada para el subsistema de vehículo en un coche inteligente",
+        category: "Estructural", answer: "Façade", exam: null,
+        scenario: "El subsistema VIP de un coche inteligente estaba accediendo directamente a las clases internas Seat, Card, AIM y SA/RT de otro subsistema, generando un diseño caótico. Quieres introducir una única clase API de alto nivel en la frontera del subsistema para forzar arquitectura cerrada y facilitar pruebas de integración.",
+        hint: "Ejemplo oficial de las diapositivas: Vehicle Subsystem API ocultando Seat, Card, AIM y SA/RT.",
+        rnf: "RNF clave: Usabilidad (y facilidad de pruebas de integración)",
+        explanation: "Façade: proporciona una interfaz unificada y sencilla a un subsistema complejo, promoviendo una arquitectura cerrada."
+      },
+      {
+        title: "Simplificar un subsistema complejo de conversión de vídeo",
+        category: "Estructural", answer: "Façade", exam: null,
+        scenario: "Un subsistema de multimedia contiene 15 clases internas (Demuxer, CodecAudio, CodecVideo, BitrateReader, AudioMixer...). Para que los desarrolladores del resto de la app no tengan que conocer ese protocolo interno, creas una clase ConversorVideo con un solo método convertir(fichero, formato).",
+        hint: "Ocultar un conjunto complejo de clases de un subsistema tras una única interfaz sencilla.",
+        rnf: "RNF clave: Usabilidad",
+        explanation: "Façade: abstrae la complejidad interna de un subsistema entero en una única clase fácil de usar."
+      },
+      {
+        title: "Puerta de entrada única para un subsistema de compilación",
+        category: "Estructural", answer: "Façade", exam: null,
+        scenario: "Un compilador tiene analizador léxico, sintáctico, semántico, optimizador y generador de código. Los clientes habituales solo quieren invocar Compilador.compilar(codigoFuente) sin coordinar manualmente esas 5 fases internas.",
+        hint: "Interfaz de alto nivel que unifica y simplifica el acceso a un subsistema completo.",
+        rnf: "RNF clave: Usabilidad",
+        explanation: "Façade: encapsula la secuencia de llamadas a las clases internas del subsistema."
+      },
+
+      // ===================== SINGLETON (3) =====================
+      {
+        title: "Cola de impresión única compartida por todo el sistema operativo",
+        category: "Creación", answer: "Singleton", exam: null,
+        scenario: "Un sistema gestiona una única cola de impresión física compartida por todas las aplicaciones. Crear más de una instancia provocaría conflictos de acceso a la impresora, por lo que debe garantizarse una única instancia y un punto de acceso global.",
+        hint: "Ejemplo oficial de las diapositivas: restringir la creación a una única instancia global.",
+        rnf: "RNF clave: Eficiencia (recurso limitado)",
+        explanation: "Singleton: controla la instanciación (atributo estático privado + getInstance()) para garantizar una única instancia."
+      },
+      {
+        title: "Gestor único de configuración global de una aplicación",
+        category: "Creación", answer: "Singleton", exam: null,
+        scenario: "Una aplicación carga un fichero de configuración al arrancar y decenas de módulos necesitan leer sus parámetros. Quieres evitar cargar el fichero varias veces en memoria y garantizar que todos los módulos accedan exactamente a la misma instancia única.",
+        hint: "Una única instancia compartida con punto de acceso global.",
+        rnf: "RNF clave: Eficiencia",
+        explanation: "Singleton: asegura una sola instancia de Configuracion accesible globalmente mediante getInstance()."
+      },
+      {
+        title: "Registro centralizado (Logger) con acceso exclusivo a un fichero de trazas",
+        category: "Creación", answer: "Singleton", exam: null,
+        scenario: "Todos los módulos de un servidor deben escribir eventos en un único fichero de log. Para evitar abrir múltiples descriptores sobre el mismo fichero y corromper las líneas escritas, la clase Logger solo puede tener una instancia en toda la ejecución.",
+        hint: "Garantizar por diseño que solo exista una instancia de Logger.",
+        rnf: "RNF clave: Eficiencia (recurso limitado)",
+        explanation: "Singleton: restringe la instanciación a una única instancia compartida."
+      }
+    ];
+
+    let mode = "mc";
+    let activeQuestions = [];
+    let currentIndex = 0;
+    let answered = false;
+    let scoreOk = 0;
+    let scoreKo = 0;
+    let mistakes = [];
+
+    function normalize(str) {
+      return str
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9\s/]/g, "")
+        .trim();
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function setMode(newMode) {
+      mode = newMode;
+      document.getElementById("mode-mc").className = "btn" + (mode === "mc" ? " btn-primary" : "");
+      document.getElementById("mode-text").className = "btn" + (mode === "text" ? " btn-primary" : "");
+      if (!document.getElementById("quiz-card").classList.contains("hidden") && !answered) {
+        renderAnswerArea();
+      }
+    }
+
+    function restartQuiz(customList = null) {
+      if (customList) {
+        activeQuestions = shuffle(customList);
+      } else {
+        const cat = document.getElementById("category-filter").value;
+        const limit = document.getElementById("limit-filter").value;
+        let filtered = QUESTIONS;
+        if (cat === "exam") filtered = QUESTIONS.filter(q => q.exam !== null);
+        else if (cat === "top") filtered = QUESTIONS.filter(q => TOP_PATTERNS.has(q.answer));
+        else if (cat !== "all") filtered = QUESTIONS.filter(q => q.category === cat);
+
+        let pool = shuffle(filtered);
+        if (limit !== "all") pool = pool.slice(0, parseInt(limit, 10));
+        activeQuestions = pool;
+      }
+
+      currentIndex = 0;
+      scoreOk = 0;
+      scoreKo = 0;
+      mistakes = [];
+      updateScores();
+      document.getElementById("results-card").classList.add("hidden");
+      document.getElementById("quiz-card").classList.remove("hidden");
+      document.getElementById("progress-wrap").classList.remove("hidden");
+      renderQuestion();
+    }
+
+    function updateScores() {
+      document.getElementById("score-ok").textContent = scoreOk;
+      document.getElementById("score-ko").textContent = scoreKo;
+    }
+
+    function renderQuestion() {
+      answered = false;
+      const q = activeQuestions[currentIndex];
+      const total = activeQuestions.length;
+
+      document.getElementById("progress-label").textContent = `Pregunta ${currentIndex + 1} de ${total}`;
+      const pct = Math.round((currentIndex / total) * 100);
+      document.getElementById("progress-pct").textContent = `${pct}%`;
+      document.getElementById("progress-bar").style.width = `${pct}%`;
+
+      document.getElementById("q-tag").textContent = `Escenario #${currentIndex + 1}`;
+      const examBadge = document.getElementById("q-exam-badge");
+      if (q.exam) {
+        examBadge.classList.remove("hidden");
+        examBadge.textContent = "Examen real Unizar";
+      } else {
+        examBadge.classList.add("hidden");
+      }
+
+      document.getElementById("q-title").textContent = q.title;
+      document.getElementById("q-scenario").textContent = q.scenario;
+
+      const hintBox = document.getElementById("hint-box");
+      hintBox.textContent = `Categoría: ${q.category}. ${q.hint}`;
+      hintBox.classList.add("hidden");
+      document.getElementById("hint-btn").textContent = "Ver pista";
+
+      document.getElementById("feedback-box").classList.add("hidden");
+      document.getElementById("next-btn").classList.add("hidden");
+      document.getElementById("q-rnf").textContent = "";
+
+      renderAnswerArea();
+    }
+
+    function renderAnswerArea() {
+      const q = activeQuestions[currentIndex];
+      const mcArea = document.getElementById("mc-area");
+      const textArea = document.getElementById("text-area");
+
+      if (mode === "mc") {
+        mcArea.classList.remove("hidden");
+        textArea.classList.add("hidden");
+
+        // 2 distractors from confusable patterns + 1 random other pattern for realistic exam difficulty
+        const conf = shuffle(CONFUSABLES[q.answer] || []);
+        const picked = conf.slice(0, 2);
+        const rest = shuffle(ALL_PATTERNS.filter(p => p !== q.answer && !picked.includes(p)));
+        const options = shuffle([q.answer, ...picked, rest[0]]);
+
+        mcArea.innerHTML = "";
+        options.forEach(opt => {
+          const btn = document.createElement("button");
+          btn.textContent = opt;
+          btn.dataset.value = opt;
+          btn.className = "mc-option";
+          btn.onclick = () => checkAnswer(opt, btn);
+          mcArea.appendChild(btn);
+        });
+      } else {
+        mcArea.classList.add("hidden");
+        textArea.classList.remove("hidden");
+        const input = document.getElementById("text-input");
+        input.value = "";
+        input.disabled = false;
+        document.getElementById("text-submit").disabled = false;
+        setTimeout(() => input.focus(), 50);
+      }
+    }
+
+    function toggleHint() {
+      const hintBox = document.getElementById("hint-box");
+      const isHidden = hintBox.classList.toggle("hidden");
+      document.getElementById("hint-btn").textContent = isHidden ? "Ver pista" : "Ocultar pista";
+    }
+
+    function submitTextAnswer() {
+      if (answered) return;
+      const val = document.getElementById("text-input").value.trim();
+      if (!val) return;
+      checkAnswer(val, null);
+    }
+
+    document.getElementById("text-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        if (!answered) submitTextAnswer();
+        else nextQuestion();
+      }
+    });
+
+    function checkAnswer(userVal, clickedBtn) {
+      if (answered) return;
+      answered = true;
+
+      const q = activeQuestions[currentIndex];
+      const normUser = normalize(userVal);
+      const validAliases = ALIASES[q.answer] || [q.answer];
+      const isCorrect = normUser === normalize(q.answer) || validAliases.some(a => normalize(a) === normUser);
+
+      if (isCorrect) scoreOk++;
+      else {
+        scoreKo++;
+        mistakes.push({ q, userVal });
+      }
+      updateScores();
+
+      if (mode === "mc") {
+        document.querySelectorAll("#mc-area button").forEach(b => {
+          b.disabled = true;
+          if (b.dataset.value === q.answer) b.classList.add("correct");
+          else if (b === clickedBtn && !isCorrect) b.classList.add("wrong");
+          else b.classList.add("dim");
+        });
+      } else {
+        document.getElementById("text-input").disabled = true;
+        document.getElementById("text-submit").disabled = true;
+      }
+
+      const fb = document.getElementById("feedback-box");
+      fb.className = "feedback " + (isCorrect ? "ok" : "ko");
+      fb.innerHTML = `
+        <div class="feedback-head">
+          <strong class="${isCorrect ? "ok-color" : "ko-color"}">
+            ${isCorrect ? "✓ ¡Correcto!" : `✗ Incorrecto — Era: ${q.answer}`}
+          </strong>
+          <div class="btn-group">
+            ${q.exam ? `<span class="exam-badge">${q.exam}</span>` : ""}
+            <span class="q-tag">${q.category}</span>
+          </div>
+        </div>
+        <div>${q.explanation}</div>
+      `;
+
+      document.getElementById("q-rnf").textContent = q.rnf;
+      const nextBtn = document.getElementById("next-btn");
+      nextBtn.textContent = currentIndex === activeQuestions.length - 1 ? "Ver resultado final →" : "Siguiente escenario →";
+      nextBtn.classList.remove("hidden");
+    }
+
+    function nextQuestion() {
+      currentIndex++;
+      if (currentIndex < activeQuestions.length) renderQuestion();
+      else showResults();
+    }
+
+    function showResults() {
+      document.getElementById("quiz-card").classList.add("hidden");
+      document.getElementById("progress-bar").style.width = "100%";
+      document.getElementById("progress-pct").textContent = "100%";
+      document.getElementById("results-card").classList.remove("hidden");
+
+      const total = activeQuestions.length;
+      const pct = Math.round((scoreOk / total) * 100);
+      document.getElementById("res-pct").textContent = `${pct}%`;
+      document.getElementById("res-ok").textContent = scoreOk;
+      document.getElementById("res-ko").textContent = scoreKo;
+
+      let msg = "";
+      if (pct === 100) msg = "¡Pleno absoluto! Ya dominas la identificación de patrones al nivel de examen de Unizar.";
+      else if (pct >= 80) msg = "¡Muy buen nivel! Repasa los pocos fallos de abajo y estás listo para pasar a los diagramas UML.";
+      else if (pct >= 55) msg = "Buen progreso. Dale a 'Repasar solo los fallos' para fijar las diferencias entre patrones parecidos.";
+      else msg = "Sigue dándole: haz tandas rápidas de 15 y usa el botón de repasar fallos.";
+      document.getElementById("results-summary").textContent = msg;
+
+      const wrap = document.getElementById("mistakes-wrap");
+      const retryBtn = document.getElementById("retry-wrong-btn");
+
+      if (mistakes.length === 0) {
+        wrap.innerHTML = `<div class="mistake-item">No has fallado ninguna pregunta. Prueba ahora el <strong>Modo Examen (Escribir patrón)</strong> con el filtro <strong>Solo exámenes reales Unizar</strong>.</div>`;
+        retryBtn.classList.add("hidden");
+      } else {
+        retryBtn.classList.remove("hidden");
+        wrap.innerHTML = `<h3 style="margin: 14px 0 6px; font-size: 0.95rem;">Escenarios fallados para repasar (${mistakes.length}):</h3>` +
+          mistakes.map(m => `
+            <div class="mistake-item">
+              <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; margin-bottom:4px;">
+                <strong>${m.q.title}</strong>
+                <span style="font-family:monospace;">
+                  <span class="ko-color">Pusiste: ${m.userVal}</span> ·
+                  <span class="ok-color">Correcto: ${m.q.answer}</span>
+                </span>
+              </div>
+              <div style="color:var(--muted);">${m.q.explanation}</div>
+            </div>
+          `).join("");
+      }
+    }
+
+    function retryMistakes() {
+      restartQuiz(mistakes.map(m => m.q));
+    }
+
+    restartQuiz();
+  </script>
+</body>
+</html>
